@@ -1,0 +1,92 @@
+# Render Blueprint — deploys the WAT-EEduNexus backend (Spring Boot API + static
+# frontend served from the same origin) plus its Postgres and Redis dependencies.
+#
+# Deploy: push this file to the repo, then in the Render dashboard choose
+# "New +" -> "Blueprint" and point it at this repo. Render provisions everything
+# below in one go.
+#
+# NOTE (free plan): the free Postgres instance is deleted 30 days after creation,
+# and the free web service cold-starts after ~15 min idle. Fine for a demo/test
+# deploy; upgrade `plan:` to `starter` on the database and web service below
+# before this holds real data.
+
+databases:
+  - name: wateedunexus-db
+    plan: free
+    region: oregon
+    databaseName: wateedunexus
+    user: wateedunexus
+
+services:
+  # ---- Redis (cache only — see app.cache.ttl-minutes; safe to run on the free,
+  # non-persistent instance type since nothing here needs to survive a restart) ----
+  - type: keyvalue
+    name: wateedunexus-redis
+    plan: free
+    region: oregon
+    maxmemoryPolicy: allkeys-lru
+    ipAllowList: []   # no public access — reachable only from services in this account
+
+  # ---- Spring Boot API (also serves the static frontend at "/" — see
+  # src/main/resources/static — unless you've split the frontend out to
+  # Netlify/Vercel per netlify.toml / vercel.json) ----
+  - type: web
+    name: wateedunexus-api
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    plan: free
+    region: oregon
+    healthCheckPath: /
+    envVars:
+      - key: DB_HOST
+        fromDatabase:
+          name: wateedunexus-db
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: wateedunexus-db
+          property: port
+      - key: DB_NAME
+        fromDatabase:
+          name: wateedunexus-db
+          property: database
+      - key: DB_USER
+        fromDatabase:
+          name: wateedunexus-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: wateedunexus-db
+          property: password
+      # Spring Boot's relaxed env binding maps this straight to spring.data.redis.url
+      # (deliberately not set as a property default — see application.properties).
+      - key: SPRING_DATA_REDIS_URL
+        fromService:
+          name: wateedunexus-redis
+          type: keyvalue
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: SEED_ADMIN_EMAIL
+        value: admin@victory.edu
+      - key: SEED_ADMIN_PASSWORD
+        generateValue: true
+      # Extra super-admin "hunter" (see DataSeeder#seedExtraSuperAdmins). Only seeded
+      # once, on first boot against a database where this email doesn't exist yet —
+      # set the real password in the Render dashboard (never commit it here).
+      - key: SEED_SUPERADMIN2_NAME
+        value: HUNTER
+      - key: SEED_SUPERADMIN2_EMAIL
+        value: hunter@wat.com
+      - key: SEED_SUPERADMIN2_PASSWORD
+        sync: false
+      # Fill this in with your Netlify/Vercel frontend URL(s) (comma-separated, no
+      # trailing slashes) once the frontend is deployed — see js/config.js /
+      # app.cors.allowed-origins. Leave blank if the frontend stays same-origin.
+      - key: CORS_ALLOWED_ORIGINS
+        value: ""
+      # Optional: enables the public-site AI chatbot. Set in the Render dashboard
+      # rather than here so the key never ends up in git.
+      - key: ANTHROPIC_API_KEY
+        sync: false

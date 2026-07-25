@@ -1,0 +1,27 @@
+# Ingress for WAT-EEduNexus — routes external HTTP(S) traffic to the app Service
+# (app-service.yml). Assumes an nginx ingress controller; adjust ingressClassName
+# and annotations if you're using a different controller (Traefik, ALB, etc.).
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: wat-eedunexus
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "false"   # set "true" once TLS below is configured
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: wat-eedunexus.local   # replace with your real domain
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: wat-eedunexus
+                port:
+                  number: 80
+  # TLS is optional — uncomment once you have a cert-manager Issuer (or your own secret):
+  # tls:
+  #   - hosts:
+  #       - wat-eedunexus.local
+  #     secretName: wat-eedunexus-tls

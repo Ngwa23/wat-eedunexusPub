@@ -1,0 +1,54 @@
+# Override: run the pre-built :v2 images (no rebuild) and add browser-based
+# viewers for Postgres (Adminer) and Redis (Redis Commander) so all three
+# services can be opened in a browser.
+#   docker compose -f docker-compose.yml -f docker-compose.v2.yml up -d
+services:
+  app:
+    image: wateedunexus:v2
+    pull_policy: never
+
+  postgres:
+    image: wateedunexuspostgre:v2
+    pull_policy: never
+    ports:
+      - "127.0.0.1:15432:5432"     # host access for psql/GUI (brew PG stays on 5432)
+    networks:
+      - backend
+      - frontend
+
+  redis:
+    image: wateedunexusredis:v2
+    pull_policy: never
+    ports:
+      - "127.0.0.1:16379:6379"     # host access (brew redis stays on 6379)
+    networks:
+      - backend
+      - frontend
+
+  # ---- Browser viewer for PostgreSQL ----
+  adminer:
+    image: adminer:latest
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8081:8080"
+    environment:
+      ADMINER_DEFAULT_SERVER: postgres
+    depends_on:
+      - postgres
+    networks:
+      - backend
+      - frontend
+
+  # ---- Browser viewer for Redis ----
+  redis-ui:
+    image: rediscommander/redis-commander:latest
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8082:8081"
+    environment:
+      REDIS_HOSTS: "local:redis:6379:0:${REDIS_PASSWORD}"
+    depends_on:
+      - redis
+    networks:
+      - backend
+      - frontend

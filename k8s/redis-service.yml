@@ -1,0 +1,17 @@
+# Redis — headless Service (clusterIP: None) giving the StatefulSet a stable
+# in-cluster DNS name "redis". The app reaches it via REDIS_HOST=redis.
+# Not exposed outside the cluster.
+apiVersion: v1
+kind: Service
+metadata:
+  name: redis
+  labels:
+    app: redis
+spec:
+  clusterIP: None
+  selector:
+    app: redis
+  ports:
+    - name: redis
+      port: 6379
+      targetPort: redis

@@ -1,0 +1,17 @@
+# Postgres — non-secret configuration. Mirrors docker/postgres (scram auth, the
+# app's database/role). The password is NOT here — see postgres-secret.yml.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: postgres-config
+  labels:
+    app: postgres
+data:
+  POSTGRES_DB: "wateedunexus"
+  POSTGRES_USER: "wateedunexus"
+  # Enforce password auth (scram) for TCP connections from the app.
+  POSTGRES_HOST_AUTH_METHOD: "scram-sha-256"
+  POSTGRES_INITDB_ARGS: "--auth-host=scram-sha-256 --encoding=UTF8"
+  # Init into a sub-directory so a PVC's lost+found doesn't block initdb.
+  PGDATA: "/var/lib/postgresql/data/pgdata"
+  PGTZ: "UTC"

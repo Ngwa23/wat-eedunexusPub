@@ -1,0 +1,103 @@
+/* Print styles for premium Report Card, Reports & Invoice documents.
+   Goal: the printed page (or "Save as PDF") is pixel-for-pixel the same as the
+   on-screen preview. Two things make that true:
+     1. print-color-adjust: exact — browsers strip background colours/gradients
+        when printing unless told otherwise; without it every blue header, pill
+        and gradient disappears on paper.
+     2. The sheet prints at its exact A4 size with the same inner padding, and
+        @page margin is 0 so the 210mm sheet maps 1:1 onto the physical A4. */
+
+@page { size: A4; margin: 0; }
+
+.doc-toolbar {
+  position: sticky; top: 0; z-index: 10;
+  display: flex; gap: 12px; justify-content: center; align-items: center;
+  padding: 16px; background: #0f172a; color: #fff; flex-wrap: wrap;
+}
+.doc-toolbar .btn { font-size: .9rem; }
+
+body.printable { background: #55606f; margin: 0; font-family: "Inter", system-ui, sans-serif; color: #0f172a; }
+.sheet {
+  box-sizing: border-box;             /* width includes padding → 210mm total === A4 */
+  background: #fff; width: 210mm; min-height: 297mm; margin: 24px auto; padding: 18mm;
+  box-shadow: 0 20px 60px rgba(0,0,0,.4); position: relative;
+}
+
+/* ID card sheet is smaller */
+.sheet.id-sheet { width: auto; min-height: auto; padding: 26px; display: inline-block; }
+.id-wrap { display: flex; gap: 26px; flex-wrap: wrap; justify-content: center; }
+
+/* ============================================================
+   Cinematic 3D logo — report card / ID card / invoice branding
+   mark. A slow idle float + light sweep give it presence on
+   screen; hovering hands off to a real cursor-tracked tilt (see
+   js/logo-tilt.js). Both are decorative and rare-viewing (a
+   document is opened occasionally, not hundreds of times a day),
+   so the richer motion is earned rather than distracting. Flattens
+   completely in print and under prefers-reduced-motion — the
+   printed page must be pixel-identical to a static logo, and
+   motion is exactly what reduced-motion users have opted out of.
+   ============================================================ */
+.logo-cinematic {
+  position: relative;
+  transform-style: preserve-3d;
+  box-shadow: 0 10px 22px -9px rgba(0,0,0,.5), 0 2px 6px rgba(0,0,0,.22);
+  transition: transform 220ms cubic-bezier(.23,1,.32,1), box-shadow 220ms ease;
+  animation: logoEnter 550ms cubic-bezier(.23,1,.32,1) both,
+             logoFloat 7s cubic-bezier(.45,0,.55,1) 550ms infinite;
+}
+.logo-cinematic::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(115deg, transparent 42%, rgba(255,255,255,.5) 50%, transparent 58%);
+  background-size: 240% 240%;
+  animation: logoShine 7s ease-in-out 550ms infinite;
+  mix-blend-mode: screen;
+}
+.logo-cinematic:hover { animation-play-state: paused; box-shadow: 0 18px 32px -10px rgba(0,0,0,.55), 0 4px 10px rgba(0,0,0,.28); }
+.logo-cinematic:hover::after { animation-play-state: paused; }
+@keyframes logoEnter {
+  from { opacity: 0; transform: perspective(700px) rotateY(-26deg) scale(.9); }
+  to   { opacity: 1; transform: perspective(700px) rotateY(0deg) scale(1); }
+}
+@keyframes logoFloat {
+  0%, 100% { transform: perspective(700px) rotateX(0deg)   rotateY(-5deg) translateY(0); }
+  50%      { transform: perspective(700px) rotateX(2.5deg) rotateY(5deg)  translateY(-3px); }
+}
+@keyframes logoShine {
+  0%, 15% { background-position: -60% -60%; }
+  45%, 100% { background-position: 160% 160%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .logo-cinematic, .logo-cinematic::after { animation: none !important; }
+}
+
+@media print {
+  .doc-toolbar, .no-print { display: none !important; }
+  html, body.printable { background: #fff !important; margin: 0 !important; }
+
+  /* Print the sheet at exactly its on-screen size so paper === preview. */
+  .sheet {
+    box-shadow: none !important;
+    margin: 0 auto !important;
+    width: 210mm; min-height: 297mm; padding: 18mm;
+  }
+  .sheet.id-sheet { width: auto; min-height: auto; padding: 26px; }
+  .id-card { box-shadow: none !important; }
+
+  /* Printed output is a static document — flatten the cinematic logo back to a plain mark. */
+  .logo-cinematic, .logo-cinematic::after {
+    animation: none !important; transform: none !important; box-shadow: none !important;
+  }
+
+  /* Preserve every background colour, gradient and pill exactly as previewed. */
+  *, *::before, *::after {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  /* Don't split rows, summary/total boxes or signature blocks across a page break. */
+  tr, .rc-sum-card, .id-card, .rc-remark, .rc-sign, .v-sign,
+  .totals, .fee-summary, .party, .v-parties, .inv-note, .v-note, .amount-words {
+    break-inside: avoid; page-break-inside: avoid;
+  }
+}

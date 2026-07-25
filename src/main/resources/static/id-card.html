@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>School ID Card — EEduNexus (World Advanced Technology)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/print.css" />
+  <link rel="stylesheet" href="css/doc-themes.css" />
+  <style>
+    .id-card { width:340px; height:214px; border-radius:16px; overflow:hidden; box-shadow:0 18px 50px rgba(15,23,42,.28); position:relative; font-size:12px; background:#fff; }
+    /* Front */
+    .id-front { height:100%; display:flex; flex-direction:column; }
+    .id-top { background:linear-gradient(135deg,var(--brand-primary-dark, #12224e),var(--brand-primary, #1e3a8a) 60%,var(--brand-primary-light, #3b82f6)); color:#fff; padding:12px 14px; display:flex; align-items:center; gap:10px; position:relative; }
+    .id-top::after { content:""; position:absolute; right:-30px; top:-30px; width:100px; height:100px; border-radius:50%; background:rgba(212,165,55,.25); }
+    .id-logo { width:34px;height:34px;border-radius:9px;background:rgba(255,255,255,.18);display:grid;place-items:center;font-family:'Playfair Display',serif;font-weight:800;flex:none; }
+    .id-logo b{color:var(--brand-secondary-light, #f2d98a)}
+    .id-top h2 { margin:0; font-family:'Playfair Display',serif; font-size:14px; line-height:1.1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .id-top .id-org-name { min-width:0; flex:1; }
+    .id-top small { font-size:8px; letter-spacing:.12em; opacity:.85; text-transform:uppercase; }
+    .id-top .id-motto { display:block; font-size:6.5px; letter-spacing:.05em; opacity:.9; color:var(--brand-secondary-light, #f2d98a); font-weight:700; margin:1px 0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .id-body { display:flex; gap:12px; padding:12px 14px; flex:1; }
+    .id-photo { width:74px; height:88px; border-radius:8px; background:#e2e8f0; border:2px solid var(--brand-secondary, #d4a537); object-fit:cover; flex:none; display:grid; place-items:center; color:#94a3b8; font-size:28px; overflow:hidden; }
+    .id-photo img{ width:100%; height:100%; object-fit:cover; }
+    .id-info { flex:1; min-width:0; }
+    .id-name { font-size:15px; font-weight:800; color:#0f172a; line-height:1.15; margin-bottom:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .id-role { display:inline-block; max-width:100%; background:var(--brand-primary, #1e3a8a); color:#fff; font-size:8px; font-weight:700; padding:2px 8px; border-radius:999px; text-transform:uppercase; letter-spacing:.06em; margin-bottom:6px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; box-sizing:border-box; }
+    .id-info .r { display:flex; justify-content:space-between; gap:6px; border-bottom:1px dotted #cbd5e1; padding:2px 0; min-width:0; }
+    .id-info .r span:first-child { color:#64748b; flex:none; }
+    .id-info .r b { color:#0f172a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; }
+    .id-foot { display:flex; align-items:center; justify-content:space-between; padding:0 14px 10px; }
+    .barcode { height:26px; display:flex; gap:1px; align-items:stretch; }
+    .barcode i { width:2px; background:#0f172a; display:block; }
+    .barcode i.w { width:1px; } .barcode i.s { opacity:0; width:2px; }
+    /* Back — this is where the school's own information lives (name, address, phone, email);
+       the front stays a clean, minimal identity strip (logo + name only). */
+    .id-back { height:100%; background:#f8fafc; padding:12px 14px; display:flex; flex-direction:column; position:relative; }
+    .id-back .strip { height:26px; background:var(--brand-primary, #0f172a); margin:-12px -14px 0; }
+    .id-back-wm { position:absolute; top:58%; left:50%; transform:translate(-50%,-50%) rotate(-18deg); font-family:'Playfair Display',serif;
+      font-size:20px; font-weight:700; color:color-mix(in srgb, var(--brand-primary, #0f172a) 7%, transparent); pointer-events:none; white-space:nowrap; z-index:0; }
+    .id-back > *:not(.id-back-wm) { position:relative; z-index:1; }
+    .id-back-school { text-align:center; padding:8px 0 6px; border-bottom:1px dashed #cbd5e1; margin-bottom:6px; }
+    .id-back-school b { display:block; font-family:'Playfair Display',serif; font-size:12px; color:#0f172a; line-height:1.15; }
+    .id-back-school small { font-size:6.5px; letter-spacing:.1em; color:var(--brand-primary, #64748b); font-weight:700; text-transform:uppercase; }
+    .id-back-rows { font-size:7.5px; color:#334155; line-height:1.6; margin-bottom:4px; }
+    .id-back-rows div { display:flex; gap:5px; align-items:flex-start; }
+    .id-back-rows div span:first-child { flex:none; opacity:.7; }
+    .id-back p { font-size:8px; color:#64748b; margin:2px 0 0; line-height:1.35; text-align:center; }
+    .qr { width:56px;height:56px;border-radius:6px; background:#fff; border:1px solid #e2e8f0;
+        margin:2px auto; display:block; padding:3px; box-sizing:border-box; }
+    .id-back .sign { margin-top:auto; border-top:1px solid #cbd5e1; padding-top:5px; display:flex; justify-content:space-between; font-size:8px; color:#64748b; }
+    .card-label { text-align:center; color:#fff; font-size:12px; margin-bottom:8px; font-weight:600; }
+    /* Stays fully inside .id-card's own overflow:hidden bounds (a full corner ribbon would get clipped). */
+    .dup-stamp { position:absolute; top:8px; right:8px; padding:3px 9px; background:rgba(220,38,38,.94); color:#fff; font-size:8.5px; font-weight:800; letter-spacing:.08em; border-radius:4px; transform:rotate(-6deg); box-shadow:0 2px 6px rgba(0,0,0,.35); z-index:5; pointer-events:none; }
+  </style>
+</head>
+<body class="printable">
+  <div class="doc-toolbar no-print">
+    <button class="btn btn-primary" id="uploadBtn" disabled>📷 Insert / Change Photo</button>
+    <button class="btn btn-ghost" id="dupBtn" style="color:#fff;border-color:#475569">🏷️ Mark as Duplicate</button>
+    <button class="btn btn-gold" onclick="window.print()">🖨️ Print / Save as PDF</button>
+    <button class="btn btn-ghost" style="color:#fff;border-color:#475569" onclick="downloadSheetAsPdf('.sheet', 'ID-Card.pdf', {button:this})">⬇️ Download PDF</button>
+    <button class="btn btn-ghost" style="color:#fff;border-color:#475569" onclick="window.close()">Close</button>
+    <input type="file" id="photoInput" accept="image/*" style="display:none" />
+    <span id="photoStatus" style="color:#cbd5e1;font-size:.85rem"></span>
+  </div>
+
+  <div class="sheet id-sheet">
+    <div class="id-wrap" id="wrap"><div class="spinner"></div></div>
+  </div>
+
+  <script src="js/cache.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/branding.js"></script>
+  <script src="js/logo-tilt.js"></script>
+  <script src="js/vendor/html2canvas.min.js"></script>
+  <script src="js/vendor/jspdf.umd.min.js"></script>
+  <script src="js/pdf-download.js"></script>
+  <script>
+    const params = new URLSearchParams(location.search);
+    const type = params.get("type") || "students";
+    const id = params.get("id");
+    const isCopy = params.get("copy") === "1";
+    const roleLabel = { students: "Student", teachers: "Teacher", personnel: "Staff", parents: "Parent" }[type] || "Member";
+    const dupStamp = isCopy ? `<div class="dup-stamp">DUPLICATE</div>` : "";
+
+    document.getElementById("dupBtn").textContent = isCopy ? "🏷️ Remove Duplicate Mark" : "🏷️ Mark as Duplicate";
+    document.getElementById("dupBtn").addEventListener("click", () => {
+      const p = new URLSearchParams(location.search);
+      if (isCopy) p.delete("copy"); else p.set("copy", "1");
+      location.search = p.toString();
+    });
+
+    let person = null;
+
+    (async function () {
+      const wrap = document.getElementById("wrap");
+      try {
+        const [p, brand] = await Promise.all([
+          API.get(`/api/${type}/${id}`),
+          fetchSchoolBrand(),
+        ]);
+        person = p;
+        document.title = `School ID Card — ${brand.name}`;
+        const idPrefix = (brand.code || brand.name || "ID").toString().toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6) || "ID";
+        const idNo = p.admissionNo || p.staffNo || (idPrefix + "-" + String(p.id).padStart(5, "0"));
+        const photo = p.photoBase64 ? `<img src="${p.photoBase64}" alt="">` : "👤";
+        wrap.innerHTML = `
+          <div>
+            <div class="card-label no-print">FRONT</div>
+            <div class="id-card"><div class="id-front">
+              ${dupStamp}
+              <div class="id-top">
+                <div class="id-logo logo-cinematic">${brand.logoHtml}</div>
+                <div class="id-org-name"><h2>${esc(brand.name)}</h2>${brand.motto ? `<span class="id-motto">${esc(brand.motto)}</span>` : ""}<small>Official Identity Card</small></div>
+              </div>
+              <div class="id-body">
+                <div class="id-photo" id="idPhoto">${photo}</div>
+                <div class="id-info">
+                  <div class="id-name">${esc(p.fullName)}</div>
+                  <div class="id-role">${roleLabel}</div>
+                  <div class="r"><span>ID No</span><b>${esc(idNo)}</b></div>
+                  ${p.className ? `<div class="r"><span>Class</span><b>${esc(p.className)}</b></div>` : ""}
+                  ${p.subjectSpecialty ? `<div class="r"><span>Dept</span><b>${esc(p.subjectSpecialty)}</b></div>` : ""}
+                  ${p.jobTitle ? `<div class="r"><span>Role</span><b>${esc(p.jobTitle)}</b></div>` : ""}
+                  <div class="r"><span>Valid</span><b>2025 / 2026</b></div>
+                </div>
+              </div>
+              <div class="id-foot">
+                <div class="barcode">${barcode(idNo)}</div>
+                <small style="color:#64748b">${esc(idNo)}</small>
+              </div>
+            </div></div>
+          </div>
+          <div>
+            <div class="card-label no-print">BACK</div>
+            <div class="id-card"><div class="id-back">
+              ${dupStamp}
+              <div class="strip"></div>
+              <div class="id-back-wm">${esc(brand.name.toUpperCase())}</div>
+              <div class="id-back-school">
+                <b>${esc(brand.name)}</b>
+                <small>School Information</small>
+              </div>
+              <div class="id-back-rows">
+                ${brand.address ? `<div><span>📍</span><span>${esc(brand.address)}</span></div>` : ""}
+                ${brand.phone ? `<div><span>📞</span><span>${esc(brand.phone)}</span></div>` : ""}
+                ${brand.email ? `<div><span>✉️</span><span>${esc(brand.email)}</span></div>` : ""}
+              </div>
+              <img class="qr" src="/api/qr?type=${encodeURIComponent(type)}&id=${encodeURIComponent(id)}" alt="Scan to open this ID card" />
+              <p>Scan to open this ID card online. This card remains the property of ${esc(brand.name)} — if found, please return it to the address above.</p>
+              <div class="sign"><span>Holder's Signature</span><span>Head of School</span></div>
+            </div></div>
+          </div>`;
+        document.getElementById("uploadBtn").disabled = false;
+      } catch (err) {
+        wrap.innerHTML = `<div style="color:#fff;text-align:center;padding:30px">⚠️ ${esc(err.message || "Could not load ID card.")}<br><br><a href="dashboard.html" style="color:var(--brand-secondary-light, #f2d98a)">← Back to dashboard</a></div>`;
+      }
+    })();
+
+    /* ---- Insert / change photo ---- */
+    const photoInput = document.getElementById("photoInput");
+    const photoStatus = document.getElementById("photoStatus");
+    document.getElementById("uploadBtn").addEventListener("click", () => photoInput.click());
+
+    photoInput.addEventListener("change", () => {
+      const file = photoInput.files[0];
+      if (!file || !person) return;
+      if (file.size > 4 * 1024 * 1024) { photoStatus.textContent = "⚠️ Image too large (max 4MB)."; return; }
+      const reader = new FileReader();
+      reader.onload = async () => {
+        const dataUrl = reader.result;
+        // preview immediately
+        const cell = document.getElementById("idPhoto");
+        if (cell) cell.innerHTML = `<img src="${dataUrl}" alt="">`;
+        // persist to the person's record
+        person.photoBase64 = dataUrl;
+        photoStatus.textContent = "Saving…";
+        try {
+          await API.put(`/api/${type}/${person.id}`, person);
+          photoStatus.textContent = "✅ Photo saved.";
+        } catch (e) {
+          photoStatus.textContent = "⚠️ Saved to card, but could not store: " + (e.message || "");
+        }
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function barcode(seed) {
+      let bars = "";
+      const str = String(seed);
+      for (let i = 0; i < 42; i++) {
+        const code = (str.charCodeAt(i % str.length) + i) % 3;
+        bars += `<i class="${code === 0 ? "w" : code === 2 ? "s" : ""}"></i>`;
+      }
+      return bars;
+    }
+    function esc(s){ return String(s ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m])); }
+  </script>
+</body>
+</html>

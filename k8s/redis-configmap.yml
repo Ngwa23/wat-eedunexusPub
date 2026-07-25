@@ -1,0 +1,29 @@
+# Redis — non-secret configuration mounted as /etc/redis/redis.conf.
+# Mirrors docker/redis/redis.conf. The password is injected separately from
+# redis-secret.yml at start-up (see redis-statefulset.yml), never stored here.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: redis-config
+  labels:
+    app: redis
+data:
+  redis.conf: |
+    # ---- Network ----
+    bind 0.0.0.0
+    protected-mode yes
+    port 6379
+    tcp-keepalive 300
+
+    # ---- Persistence ----
+    appendonly yes
+    appendfsync everysec
+    save 60 1000
+    dir /data
+
+    # ---- Memory / eviction (cache) ----
+    maxmemory 200mb
+    maxmemory-policy allkeys-lru
+
+    # ---- Logging ----
+    loglevel notice

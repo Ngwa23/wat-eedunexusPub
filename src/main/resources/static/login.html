@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal Login — EEduNexus by World Advanced Technology</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/animations.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>" />
+  <style>
+    .auth-wrap { min-height: 100vh; display: grid; grid-template-columns: 1fr 1fr; }
+    .auth-brand { position: relative; color: #fff; padding: 56px; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden;
+      background: linear-gradient(150deg, #12224e, #1e3a8a 55%, #3b82f6); }
+    .auth-brand::after { content:""; position:absolute; width:420px; height:420px; border-radius:50%; background:rgba(212,165,55,.22); top:-120px; right:-120px; filter: blur(10px); }
+    .auth-brand .logo { width:52px;height:52px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.15);font-family:var(--ff-head);font-weight:800;font-size:1rem;letter-spacing:-0.5px;line-height:1;backdrop-filter:blur(6px); }
+    .auth-brand h2 { color:#fff; font-size:2.4rem; max-width:440px; }
+    .auth-brand p { color:rgba(255,255,255,.8); max-width:420px; }
+    .auth-points { list-style:none;padding:0;display:grid;gap:14px;margin-top:20px; }
+    .auth-points li { display:flex;gap:12px;align-items:center;color:rgba(255,255,255,.92); }
+    .auth-points .b { width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,.16);display:grid;place-items:center;flex:none; }
+    .auth-panel { display:grid; place-items:center; padding: 40px 24px; background: var(--bg); }
+    .auth-card { width:100%; max-width: 420px; }
+    .tabs { display:flex; background:var(--surface-2); border-radius:12px; padding:5px; margin-bottom:24px; }
+    .tabs button { flex:1; border:none; background:transparent; padding:11px; border-radius:9px; font-weight:600; cursor:pointer; color:var(--text-2); font-family:var(--ff-body); }
+    .tabs button.active { background:var(--surface); color:var(--text); box-shadow:var(--shadow-sm); }
+    .auth-top { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
+    .hint { background:var(--surface-2); border:1px dashed var(--border); border-radius:10px; padding:10px 14px; font-size:.82rem; color:var(--text-2); margin-bottom:18px; }
+    .back { color:var(--text-2); font-size:.88rem; }
+    @media (max-width: 860px){ .auth-wrap{ grid-template-columns:1fr } .auth-brand{ display:none } }
+  </style>
+</head>
+<body>
+  <div class="auth-wrap">
+    <aside class="auth-brand">
+      <a class="brand" href="index.html" style="color:#fff">
+        <span class="logo">E<b style="color:var(--gold-soft)">N</b></span>
+        <span class="brand-name"><span style="font-family:var(--ff-head)">EEduNexus</span><span style="color:rgba(255,255,255,.7)">World Advanced Technology</span></span>
+      </a>
+      <div>
+        <h2 data-i18n="login.heading">Your school, beautifully managed.</h2>
+        <p data-i18n="login.lead">Sign in to your school's EEduNexus portal — one platform for universities, primary and secondary schools — to manage registration, fees, grades, report cards, ID cards and student information, all in one place.</p>
+        <ul class="auth-points">
+          <li><span class="b"><svg class="ico" viewBox="0 0 24 24"><rect x="8" y="3" width="8" height="4" rx="1"/><path d="M16 5h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg></span> <span data-i18n="login.point1">Registration for students, teachers &amp; personnel</span></li>
+          <li><span class="b"><svg class="ico" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/><path d="M6 15h4"/></svg></span> <span data-i18n="login.point2">Secure fee payment &amp; receipts</span></li>
+          <li><span class="b"><svg class="ico" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg></span> <span data-i18n="login.point3">Report cards &amp; ID cards, branded to your school</span></li>
+        </ul>
+      </div>
+      <small style="color:rgba(255,255,255,.6)">© <span class="yr"></span> World Advanced Technology</small>
+    </aside>
+
+    <main class="auth-panel">
+      <div class="auth-card">
+        <div class="auth-top">
+          <a class="back" href="index.html" data-i18n="login.back">← Back to website</a>
+          <div style="display:flex;gap:10px;align-items:center" class="nav-actions">
+            <div class="lang-tab" id="langTab">
+              <button class="lang-tab-toggle" id="langToggle" aria-label="Change language" aria-haspopup="true">
+                <span class="flag" id="langFlag">🌐</span>
+              </button>
+              <div class="lang-tab-panel" id="langPanel" role="menu">
+                <button class="lang-opt" data-lang="en" role="menuitem"><span class="flag">🇬🇧</span><span>English</span></button>
+                <button class="lang-opt" data-lang="fr" role="menuitem"><span class="flag">🇫🇷</span><span>Français</span></button>
+                <button class="lang-opt" data-lang="es" role="menuitem"><span class="flag">🇪🇸</span><span>Español</span></button>
+                <button class="lang-opt" data-lang="de" role="menuitem"><span class="flag">🇩🇪</span><span>Deutsch</span></button>
+                <button class="lang-opt" data-lang="it" role="menuitem"><span class="flag">🇮🇹</span><span>Italiano</span></button>
+              </div>
+            </div>
+            <button class="icon-btn" id="themeBtn" aria-label="Theme"><span data-theme-icon>🌙</span></button>
+          </div>
+        </div>
+
+        <!-- Login (sign-in only) -->
+        <form id="loginForm">
+          <h3 style="margin-bottom:4px" data-i18n="login.welcome">Welcome back</h3>
+          <p style="font-size:.9rem" data-i18n="login.signInLead">Sign in to access your dashboard.</p>
+          <div class="field"><label data-i18n="login.emailLabel">Email or Username</label><input type="text" name="email" required placeholder="Email or username" data-i18n-ph="login.emailPh" autocomplete="username" /></div>
+          <div class="field"><label data-i18n="login.passwordLabel">Password</label><input type="password" name="password" required placeholder="••••••••" autocomplete="current-password" /></div>
+          <button class="btn btn-primary btn-block" type="submit" data-i18n="login.signIn">Sign In</button>
+          <p style="font-size:.82rem;color:var(--muted);text-align:center;margin-top:16px">
+            <span data-i18n="login.footer1">Accounts are created by the school administrator.</span><br><span data-i18n="login.footer2">Need access? Contact the administration office.</span>
+          </p>
+        </form>
+      </div>
+    </main>
+  </div>
+
+
+  <div class="toast-wrap" id="toastWrap"></div>
+
+  <script src="js/theme.js"></script>
+  <script src="js/cache.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/site-logo.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/page-content.js"></script>
+  <script src="js/auth.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      I18N.apply();
+      initLangTab();
+      // Mouse-tilt 3D effect on the language tab (same interaction as the public site's).
+      document.querySelectorAll(".tilt3d").forEach(card => {
+        card.addEventListener("mousemove", (e) => {
+          const r = card.getBoundingClientRect();
+          const px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
+          card.style.transform = `perspective(1000px) rotateX(${(0.5 - py) * 16}deg) rotateY(${(px - 0.5) * 18}deg) translateY(-10px) scale(1.015)`;
+        });
+        card.addEventListener("mouseleave", () => { card.style.transform = ""; });
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard — EEduNexus (World Advanced Technology)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/animations.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>" />
+  <style>
+    body { background: var(--bg); font-size: 16px; }
+    .app { display: grid; grid-template-columns: 264px 1fr; min-height: 100vh; }
+    /* Sidebar */
+    .side { background: var(--bg-2); border-right: 1px solid var(--border); padding: 20px 14px; position: sticky; top: 0; height: 100vh; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+    .side .brand { padding: 6px 8px 18px; }
+    .nav-group { font-size: .76rem; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); margin: 16px 8px 6px; font-weight: 700; }
+    .side a.item { display: flex; align-items: center; gap: 12px; padding: 11px 12px; border-radius: 11px; color: var(--text-2); font-weight: 500; font-size: 1rem; cursor: pointer; transition: background .15s, color .15s; }
+    .side a.item:hover { background: var(--surface-2); color: var(--text); }
+    .side a.item.active { background: linear-gradient(135deg, var(--brand-600), var(--brand-400)); color: #fff; box-shadow: var(--shadow-sm); }
+    .side a.item .ic { width: 22px; text-align: center; }
+    .side a.item.parent .caret { margin-left: auto; font-size: .76rem; transition: transform .2s; opacity: .7; }
+    .side a.item.parent.collapsed .caret { transform: rotate(-90deg); }
+    .side .nav-children { margin: 2px 0 2px 16px; padding-left: 8px; border-left: 1px solid var(--border); display: grid; gap: 4px; overflow: hidden; }
+    .side .nav-children.collapsed { display: none; }
+    .side .nav-children a.item { font-size: .95rem; padding: 9px 10px; }
+    /* Topbar */
+    .main { display: flex; flex-direction: column; min-width: 0; }
+    .topbar { height: 68px; display: flex; align-items: center; justify-content: space-between; padding: 0 26px; border-bottom: 1px solid var(--border); background: color-mix(in srgb, var(--bg-2) 85%, transparent); backdrop-filter: blur(10px); position: sticky; top: 0; z-index: 50; gap: 16px; flex-wrap: wrap; }
+    .topbar h1 { font-family: var(--ff-body); font-weight: 700; font-size: 1.3rem; margin: 0; }
+    .topbar .right { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .userchip { display: flex; align-items: center; gap: 10px; padding: 5px 6px 5px 12px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); }
+    .userchip .av { width: 34px; height: 34px; border-radius: 50%; background: linear-gradient(135deg, var(--brand-600), var(--gold)); color: #fff; display: grid; place-items: center; font-weight: 700; font-size: .86rem; }
+    .userchip small { color: var(--muted); font-size: .78rem; display: block; line-height: 1; }
+    .userchip b { font-size: .92rem; }
+    .content { padding: 26px; }
+    /* KPI cards */
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 18px; margin-bottom: 24px; }
+    .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px; box-shadow: var(--shadow-sm); position: relative; overflow: hidden; }
+    .kpi .ic { width: 46px; height: 46px; border-radius: 12px; display: grid; place-items: center; font-size: 1.3rem; color: #fff; margin-bottom: 14px; }
+    .kpi .val { font-family: var(--ff-head); font-size: 2rem; line-height: 1; }
+    .kpi .lbl { color: var(--muted); font-size: .92rem; margin-top: 6px; }
+    /* Panels & tables */
+    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow-sm); overflow: hidden; margin-bottom: 22px; }
+    .panel-head { display: flex; align-items: center; justify-content: space-between; padding: 18px 22px; border-bottom: 1px solid var(--border); gap: 12px; flex-wrap: wrap; }
+    .panel-head h3 { margin: 0; font-family: var(--ff-body); font-size: 1.15rem; }
+    .toolbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .search { padding: 10px 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg-2); color: var(--text); min-width: 200px; font-size: 1rem; }
+    .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table.data { width: 100%; border-collapse: collapse; font-size: 1rem; }
+    table.data th { text-align: left; padding: 12px 18px; background: var(--surface-2); color: var(--text-2); font-weight: 600; font-size: .84rem; text-transform: uppercase; letter-spacing: .04em; white-space: nowrap; }
+    table.data td { padding: 13px 18px; border-top: 1px solid var(--border); white-space: nowrap; }
+    table.data tr:hover td { background: var(--surface-2); }
+    .badge { display: inline-block; padding: 4px 11px; border-radius: 999px; font-size: .82rem; font-weight: 600; }
+    .badge.green { background: rgba(22,163,74,.14); color: #16a34a; }
+    .badge.amber { background: rgba(217,119,6,.16); color: #d97706; }
+    .badge.red { background: rgba(220,38,38,.14); color: #dc2626; }
+    .badge.blue { background: rgba(37,99,235,.14); color: #2563eb; }
+    .badge.gray { background: var(--surface-2); color: var(--text-2); }
+    .row-actions { display: flex; gap: 8px; }
+    .mini { border: 1px solid var(--border); background: var(--surface); border-radius: 8px; padding: 7px 12px; min-height: 32px; cursor: pointer; font-size: .88rem; color: var(--text); }
+    .mini:hover { background: var(--surface-2); }
+    .mini.danger:hover { background: rgba(220,38,38,.12); color: #dc2626; border-color: #dc2626; }
+    .avatar-cell { display: flex; align-items: center; gap: 10px; }
+    .avatar-cell .av { width: 34px; height: 34px; border-radius: 50%; background: linear-gradient(135deg,var(--brand-600),var(--gold)); color:#fff; display:grid; place-items:center; font-weight:700; font-size:.82rem; flex:none; }
+    .empty { padding: 50px; text-align: center; color: var(--muted); font-size: 1rem; }
+    /* Modal */
+    .modal-overlay { position: fixed; inset: 0; background: rgba(2,6,23,.55); backdrop-filter: blur(4px); z-index: 1000; display: grid; place-items: center; padding: 20px; }
+    .modal { background: var(--surface); width: 100%; max-width: 540px; border-radius: 18px; box-shadow: var(--shadow-lg); border: 1px solid var(--border); max-height: 90vh; overflow: auto; }
+    .modal-head { padding: 20px 24px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+    .modal-head h3 { margin: 0; font-size: 1.15rem; }
+    .modal-body { padding: 24px; font-size: 1rem; }
+    .modal-foot { padding: 16px 24px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .sidebar-toggle { display: none; }
+
+    /* Tablet: sidebar becomes an off-canvas drawer; two-column forms drop to one column. */
+    @media (max-width: 900px) {
+      .app { grid-template-columns: 1fr; }
+      .side { position: fixed; z-index: 200; width: 264px; max-width: 85vw; transform: translateX(-110%); transition: transform .3s; box-shadow: var(--shadow-lg); }
+      .side.open { transform: none; }
+      .sidebar-toggle { display: grid; }
+      .grid2 { grid-template-columns: 1fr; }
+    }
+
+    /* Phone: tighten padding, let the topbar wrap, and make touch targets bigger. */
+    @media (max-width: 640px) {
+      .content { padding: 14px; }
+      .topbar { padding: 10px 14px; height: auto; min-height: 60px; }
+      .topbar h1 { font-size: 1.1rem; }
+      .userchip small { display: none; }
+      .userchip b { font-size: .86rem; }
+      .kpi-grid { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+      .kpi { padding: 16px; }
+      .kpi .val { font-size: 1.6rem; }
+      .panel-head { padding: 14px 16px; }
+      .modal-body, .modal-head, .modal-foot { padding-left: 16px; padding-right: 16px; }
+      .search { min-width: 0; width: 100%; }
+      .toolbar { width: 100%; }
+      .btn-sm { padding: 10px 16px; font-size: .9rem; }
+      table.data th, table.data td { padding: 10px 12px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="side" id="side">
+      <a class="brand" href="index.html"><span class="logo">E<b>N</b>C</span><span class="brand-name"><span>EEduNexus</span><span>Center</span></span></a>
+      <div id="navMenu"></div>
+    </aside>
+
+    <div class="main">
+      <div class="topbar">
+        <div style="display:flex;align-items:center;gap:12px">
+          <button class="icon-btn sidebar-toggle" id="sideToggle">☰</button>
+          <h1 id="pageTitle">Overview</h1>
+        </div>
+        <div class="right">
+          <select class="btn btn-ghost btn-sm" id="schoolSwitcher" style="display:none"></select>
+          <span id="schoolLabel" style="display:none;color:var(--muted);font-size:.82rem"></span>
+          <div class="lang-tab" id="langTab">
+            <button class="lang-tab-toggle" id="langToggle" aria-label="Change language" aria-haspopup="true">
+              <span class="flag" id="langFlag">🌐</span>
+            </button>
+            <div class="lang-tab-panel" id="langPanel" role="menu">
+              <button class="lang-opt" data-lang="en" role="menuitem"><span class="flag">🇬🇧</span><span>English</span></button>
+              <button class="lang-opt" data-lang="fr" role="menuitem"><span class="flag">🇫🇷</span><span>Français</span></button>
+              <button class="lang-opt" data-lang="es" role="menuitem"><span class="flag">🇪🇸</span><span>Español</span></button>
+              <button class="lang-opt" data-lang="de" role="menuitem"><span class="flag">🇩🇪</span><span>Deutsch</span></button>
+              <button class="lang-opt" data-lang="it" role="menuitem"><span class="flag">🇮🇹</span><span>Italiano</span></button>
+            </div>
+          </div>
+          <button class="icon-btn" id="themeBtn" aria-label="Theme"><span data-theme-icon>🌙</span></button>
+          <div class="userchip">
+            <div class="av" id="userAv">A</div>
+            <div><b id="userName">User</b><small id="userRole">ROLE</small></div>
+          </div>
+          <button class="btn btn-ghost btn-sm" id="logoutBtn" data-i18n="dash.logout">Logout</button>
+        </div>
+      </div>
+      <div class="content" id="content"></div>
+    </div>
+  </div>
+
+  <div id="modalRoot"></div>
+  <div class="toast-wrap" id="toastWrap"></div>
+
+  <script src="js/theme.js"></script>
+  <script src="js/cache.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/site-logo.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/branding.js"></script>
+  <script src="js/dashboard.js"></script>
+</body>
+</html>

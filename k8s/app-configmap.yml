@@ -1,0 +1,29 @@
+# WAT-EEduNexus (app) — non-secret configuration ONLY. Never put passwords/keys
+# here (see app-secret.yml for those).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: wat-eedunexus-config
+  labels:
+    app: wat-eedunexus
+data:
+  DB_HOST: "postgres"                 # matches the postgres Service name
+  DB_PORT: "5432"
+  DB_NAME: "wateedunexus"
+  DB_USER: "wateedunexus"
+  REDIS_HOST: "redis"                 # matches the redis Service name
+  REDIS_PORT: "6379"
+  SEED_ADMIN_EMAIL: "admin@victory.edu"
+  # Optional super-admin seed (non-secret parts). Leave email blank to disable.
+  # The password is a secret — see app-secret.yml (SEED_SUPERADMIN_PASSWORD).
+  SEED_SUPERADMIN_NAME: "NGWA23"
+  SEED_SUPERADMIN_EMAIL: "ngwaco23@gmail.com"
+  # Extra super-admin seeds (non-secret parts). Blank email disables a slot.
+  # Passwords are secrets — see app-secret.yml (SEED_SUPERADMIN2/3_PASSWORD).
+  SEED_SUPERADMIN2_NAME: "HUNTER"
+  SEED_SUPERADMIN2_EMAIL: "hunter@wat.com"
+  SEED_SUPERADMIN3_NAME: "NGWA23"
+  SEED_SUPERADMIN3_EMAIL: "king@wat.com"
+  # Cap the JVM heap to the container memory limit so we get a graceful OOM / GC
+  # instead of the kernel OOM-killing the container.
+  JAVA_TOOL_OPTIONS: "-XX:MaxRAMPercentage=75.0 -XX:InitialRAMPercentage=50.0 -Djava.security.egd=file:/dev/./urandom"

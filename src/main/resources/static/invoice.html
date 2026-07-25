@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fee Invoice — EEduNexus (World Advanced Technology)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/print.css" />
+  <link rel="stylesheet" href="css/doc-themes.css" />
+  <style>
+    .inv-top { display:flex; justify-content:space-between; gap:24px; align-items:flex-start; padding-bottom:24px; border-bottom:2px solid var(--brand-primary, #1e3a8a); flex-wrap:wrap; }
+    .inv-brand { display:flex; gap:16px; align-items:center; }
+    .inv-logo { width:72px;height:72px;border-radius:16px;background:linear-gradient(135deg,var(--brand-primary, #1e3a8a),var(--brand-primary-light, #3b82f6));color:#fff;display:grid;place-items:center;font-family:'Playfair Display',serif;font-weight:800;font-size:1.5rem;letter-spacing:-1px;flex:none; }
+    .inv-logo b{color:var(--brand-secondary-light, #f2d98a)}
+    .inv-org h1 { font-family:'Playfair Display',serif; margin:0; font-size:1.75rem; color:var(--brand-primary, #1e3a8a); }
+    .inv-org p { margin:3px 0 0; color:#64748b; font-size:.92rem; line-height:1.55; }
+    .inv-meta { text-align:right; }
+    .inv-meta .word { font-family:'Playfair Display',serif; font-size:2.9rem; color:#0f172a; letter-spacing:.06em; margin:0; line-height:1; }
+    .inv-meta table { margin-top:14px; margin-left:auto; font-size:1rem; border-collapse:collapse; }
+    .inv-meta td { padding:4px 0 4px 18px; }
+    .inv-meta td:first-child { color:#64748b; text-align:right; }
+    .inv-meta td:last-child { font-weight:700; color:#0f172a; }
+    .status { display:inline-block; padding:6px 18px; border-radius:999px; font-weight:800; font-size:.92rem; letter-spacing:.05em; margin-top:12px; }
+    .status.PAID { background:#dcfce7; color:#16a34a; }
+    .status.PARTIAL { background:#fef3c7; color:#b45309; }
+    .status.UNPAID { background:#fee2e2; color:#dc2626; }
+
+    .inv-parties { display:flex; justify-content:space-between; gap:30px; margin:30px 0; flex-wrap:wrap; }
+    .party { font-size:1.02rem; }
+    .party .lbl { font-size:.8rem; text-transform:uppercase; letter-spacing:.1em; color:#94a3b8; font-weight:700; margin-bottom:7px; }
+    .party b { font-size:1.2rem; color:#0f172a; }
+    .party div { color:#475569; }
+
+    table.items { width:100%; border-collapse:collapse; margin-top:8px; font-size:1.02rem; }
+    table.items th { background:var(--brand-primary, #1e3a8a); color:#fff; padding:14px 16px; text-align:left; font-size:.86rem; letter-spacing:.05em; text-transform:uppercase; }
+    table.items th.r, table.items td.r { text-align:right; }
+    table.items td { padding:15px 16px; border-bottom:1px solid #e2e8f0; color:#334155; }
+    table.items tbody tr:last-child td { border-bottom:2px solid #cbd5e1; }
+
+    .inv-bottom { display:flex; justify-content:space-between; gap:30px; margin-top:28px; flex-wrap:wrap; }
+    .pay-box { flex:1; min-width:240px; font-size:.96rem; }
+    .pay-box .lbl { font-size:.8rem; text-transform:uppercase; letter-spacing:.1em; color:#94a3b8; font-weight:700; margin-bottom:9px; }
+    .pay-box .row { display:flex; justify-content:space-between; border-bottom:1px dotted #cbd5e1; padding:6px 0; }
+    .pay-box .row span:first-child { color:#64748b; }
+    .totals { width:310px; }
+    .totals .row { display:flex; justify-content:space-between; padding:10px 0; font-size:1.06rem; border-bottom:1px solid #eef2f7; }
+    .totals .row span:first-child { color:#64748b; }
+    .totals .row b { color:#0f172a; }
+    .totals .due { background:var(--brand-primary, #1e3a8a); color:#fff; border-radius:12px; padding:16px 20px; display:flex; justify-content:space-between; align-items:center; margin-top:14px; }
+    .totals .due span { font-size:.94rem; opacity:.9; }
+    .totals .due b { font-family:'Playfair Display',serif; font-size:1.85rem; }
+
+    .inv-note { margin-top:28px; background:#f8fafc; border-left:4px solid var(--brand-secondary, #d4a537); padding:16px 20px; border-radius:0 10px 10px 0; font-size:.94rem; color:#475569; }
+    .inv-foot { margin-top:44px; display:flex; justify-content:space-between; align-items:flex-end; gap:20px; flex-wrap:wrap; }
+    .inv-foot .thanks { font-family:'Playfair Display',serif; font-style:italic; color:var(--brand-primary, #1e3a8a); font-size:1.35rem; }
+    .inv-foot .sign { text-align:center; width:220px; }
+    .inv-foot .sign .line { border-top:1.5px solid #0f172a; margin-bottom:7px; }
+    .inv-foot .sign small { color:#64748b; font-size:.86rem; }
+    .wm { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%) rotate(-28deg); font-family:'Playfair Display',serif; font-size:8rem; color:color-mix(in srgb, var(--brand-primary, #1e3a8a) 4.5%, transparent); pointer-events:none; white-space:nowrap; z-index:0; }
+    .sheet > * { position:relative; z-index:1; }
+  </style>
+</head>
+<body class="printable">
+  <div class="doc-toolbar no-print">
+    <button class="btn btn-gold" onclick="window.print()">🖨️ Print / Save as PDF</button>
+    <button class="btn btn-ghost" style="color:#fff;border-color:#475569" onclick="downloadSheetAsPdf('.sheet', 'Invoice.pdf', {button:this})">⬇️ Download PDF</button>
+    <button class="btn btn-ghost" style="color:#fff;border-color:#475569" onclick="window.close()">Close</button>
+  </div>
+
+  <div class="sheet" id="sheet"><div class="spinner"></div></div>
+
+  <script src="js/cache.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/branding.js"></script>
+  <script src="js/logo-tilt.js"></script>
+  <script src="js/vendor/html2canvas.min.js"></script>
+  <script src="js/vendor/jspdf.umd.min.js"></script>
+  <script src="js/pdf-download.js"></script>
+  <script>
+    const params = new URLSearchParams(location.search);
+    let studentId = params.get("studentId");
+    const feeId = params.get("id");
+
+    (async function () {
+      const sheet = document.getElementById("sheet");
+      try {
+        // Back-compat: if opened with a fee id, resolve the owning student first.
+        if (!studentId && feeId) {
+          const f = await API.get("/api/fees/" + feeId);
+          studentId = f.studentId;
+        }
+        if (!studentId) throw new Error("No student specified for this statement.");
+
+        // The server computes all fee math (single source of truth) — the invoice only displays it.
+        const [st, brand] = await Promise.all([
+          API.get("/api/fees/statement/" + studentId),
+          fetchSchoolBrand(),
+        ]);
+        document.title = `Fee Invoice — ${brand.name}`;
+        const status = (st.status || "UNPAID").toUpperCase();
+        const invNo = "STMT-" + String(studentId).padStart(5, "0");
+        const today = new Date().toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" });
+
+        const lineRows = (st.lines || []).map((l, i) => `
+          <tr>
+            <td>${i + 1}</td>
+            <td><b>${esc(l.label)}</b></td>
+            <td class="r">${brand.money(l.charged)}</td>
+            <td class="r" style="color:#16a34a">${brand.money(l.paid)}</td>
+            <td class="r"><b>${brand.money(l.due)}</b></td>
+            <td style="text-align:center">${l.dueDate ? esc(l.dueDate) : "—"}</td>
+            <td style="text-align:center"><span class="status ${statusClass(l.status)}">${esc(l.status)}</span></td>
+          </tr>`).join("");
+
+        sheet.innerHTML = `
+          <div class="wm">${esc(brand.watermark)}</div>
+          <div class="inv-top">
+            <div class="inv-brand">
+              <div class="inv-logo logo-cinematic">${brand.logoHtml}</div>
+              <div class="inv-org">
+                <h1>${esc(brand.name)}</h1>
+                ${brand.motto ? `<p style="font-weight:700;color:var(--brand-secondary, #b45309)">${esc(brand.motto)}</p>` : ""}
+                <p>${esc(brand.address)}${brand.address && (brand.phone || brand.email) ? "<br>" : ""}
+                   ${[brand.phone, brand.email].filter(Boolean).map(esc).join(" · ")}</p>
+              </div>
+            </div>
+            <div class="inv-meta">
+              <p class="word">STATEMENT</p>
+              <table>
+                <tr><td>Statement No</td><td>${esc(invNo)}</td></tr>
+                <tr><td>Issue Date</td><td>${esc(today)}</td></tr>
+                <tr><td>Academic Year</td><td>${esc(st.academicYear || "")}</td></tr>
+              </table>
+              <div><span class="status ${status}">${status}</span></div>
+            </div>
+          </div>
+
+          <div class="inv-parties">
+            <div class="party">
+              <div class="lbl">Billed To</div>
+              <b>${esc(st.studentName || "Student")}</b>
+              <div>${st.className ? "Class: " + esc(st.className) : ""}</div>
+              <div>Student / Guardian Account</div>
+            </div>
+            <div class="party" style="text-align:right">
+              <div class="lbl">Academic Period</div>
+              <b>Full Year</b>
+              <div>${esc(st.academicYear || "")}</div>
+            </div>
+          </div>
+
+          <table class="items">
+            <thead><tr>
+              <th style="width:34px">#</th><th>Fee Item</th>
+              <th class="r">Charged</th><th class="r">Paid</th><th class="r">Balance</th>
+              <th style="text-align:center;width:90px">Due Date</th>
+              <th style="text-align:center;width:90px">Status</th>
+            </tr></thead>
+            <tbody>${lineRows || `<tr><td colspan="7" style="text-align:center;color:#94a3b8;padding:24px">No fees on record.</td></tr>`}</tbody>
+          </table>
+
+          <div class="inv-bottom">
+            <div class="pay-box">
+              <div class="lbl">Fee Breakdown</div>
+              <div class="row"><span>Tuition / Installments</span><span>${brand.money(st.tuitionCharged)}</span></div>
+              <div class="row"><span>Tuition paid</span><span style="color:#16a34a">- ${brand.money(st.tuitionPaid)}</span></div>
+              <div class="row"><span>Registration</span><span>${brand.money(st.registrationCharged)}</span></div>
+              <div class="row"><span>Registration paid</span><span style="color:#16a34a">- ${brand.money(st.registrationPaid)}</span></div>
+              <div style="margin-top:14px;color:#64748b;font-size:.8rem">Pay by cash, card, bank transfer or mobile money.${brand.phone ? `<br>Questions? Call/WhatsApp ${esc(brand.phone)}.` : ""}</div>
+            </div>
+            <div class="totals">
+              <div class="row"><span>Tuition Subtotal</span><b>${brand.money(st.tuitionCharged)}</b></div>
+              <div class="row"><span>Registration</span><b>${brand.money(st.registrationCharged)}</b></div>
+              <div class="row"><span>Grand Total</span><b>${brand.money(st.grandTotal)}</b></div>
+              <div class="row"><span>Amount Paid</span><b style="color:#16a34a">- ${brand.money(st.totalPaid)}</b></div>
+              <div class="due"><span>Balance Remaining</span><b>${brand.money(st.balanceRemaining)}</b></div>
+            </div>
+          </div>
+
+          <div class="inv-note"><b>Note:</b> This statement reflects the full-year fee schedule and all payments recorded to date. Please settle the balance remaining by the due dates to keep the account in good standing. Retain this statement as your official record.</div>
+
+          <div class="inv-foot">
+            <div class="thanks">Thank you for choosing ${esc(brand.name)}.</div>
+            <div class="sign"><div class="line"></div><small>Bursar / Authorized Signature</small></div>
+          </div>`;
+      } catch (err) {
+        sheet.innerHTML = `<div style="text-align:center;padding:60px;color:#dc2626">⚠️ ${esc(err.message || "Could not load statement.")}<br><br><a href="dashboard.html">← Back to dashboard</a></div>`;
+      }
+    })();
+
+    function statusClass(s){ const u = String(s || "").toUpperCase(); return u === "PAID" ? "PAID" : u === "PARTIAL" ? "PARTIAL" : "UNPAID"; }
+
+    function num(v){ return v == null ? 0 : Number(v); }
+    function esc(s){ return String(s ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m])); }
+  </script>
+</body>
+</html>

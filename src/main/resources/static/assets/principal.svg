@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 640" width="480" height="640">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#eef2fb"/><stop offset="1" stop-color="#dbe4f5"/>
+    </linearGradient>
+  </defs>
+  <rect width="480" height="640" fill="url(#bg)"/>
+  <circle cx="240" cy="250" r="120" fill="#1e3a8a"/>
+  <circle cx="240" cy="210" r="70" fill="#f2d0b5"/>
+  <path d="M240 285 c-90 0 -150 60 -150 150 v205 h300 v-205 c0 -90 -60 -150 -150 -150 z" fill="#1e3a8a"/>
+  <path d="M240 285 c-30 0 -55 8 -75 22 l75 90 75 -90 c-20 -14 -45 -22 -75 -22 z" fill="#ffffff"/>
+  <rect x="228" y="330" width="24" height="150" fill="#d4a537"/>
+  <text x="240" y="600" font-family="Inter, sans-serif" font-size="22" fill="#ffffff" text-anchor="middle" font-weight="bold">Dr. A. Mbella</text>
+</svg>

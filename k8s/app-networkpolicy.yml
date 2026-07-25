@@ -1,0 +1,50 @@
+# WAT-EEduNexus (app) — default-deny + explicit allow. Requires a CNI that
+# enforces NetworkPolicy (Calico, Cilium, etc.). Adjust peer selectors to match
+# your ingress-controller namespace and the postgres/redis pod labels.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: wat-eedunexus
+  labels:
+    app: wat-eedunexus
+spec:
+  podSelector:
+    matchLabels:
+      app: wat-eedunexus
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    # Only the ingress controller may reach the app's HTTP port.
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: ingress-nginx
+      ports:
+        - protocol: TCP
+          port: 8080
+  egress:
+    # DNS resolution.
+    - to:
+        - namespaceSelector: {}
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+    # Postgres (matches postgres-statefulset.yml pod labels).
+    - to:
+        - podSelector:
+            matchLabels:
+              app: postgres
+      ports:
+        - protocol: TCP
+          port: 5432
+    # Redis (matches redis-statefulset.yml pod labels).
+    - to:
+        - podSelector:
+            matchLabels:
+              app: redis
+      ports:
+        - protocol: TCP
+          port: 6379

@@ -1,0 +1,105 @@
+# WAT-EEduNexus (app) — Deployment.
+# Image runs as distroless "nonroot" (uid/gid 65532), no shell, no package
+# manager; the securityContext enforces and tightens that at the cluster level.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: wat-eedunexus
+  labels:
+    app: wat-eedunexus
+spec:
+  replicas: 2
+  revisionHistoryLimit: 5
+  selector:
+    matchLabels:
+      app: wat-eedunexus
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0        # keep full capacity during rollouts
+      maxSurge: 1
+  template:
+    metadata:
+      labels:
+        app: wat-eedunexus
+    spec:
+      serviceAccountName: wat-eedunexus
+      automountServiceAccountToken: false
+      # ---- Pod-level security hardening ----
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532        # distroless "nonroot" uid
+        runAsGroup: 65532
+        fsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      # Spread replicas across nodes so one node failure can't take the app down.
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              app: wat-eedunexus
+      containers:
+        - name: wat-eedunexus
+          # Pin to an immutable digest in CI (e.g. ...@sha256:...) — never rely on :latest.
+          image: wat-eedunexus:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+          envFrom:
+            - configMapRef:
+                name: wat-eedunexus-config
+            - secretRef:
+                name: wat-eedunexus-secrets
+          # ---- Container-level security hardening ----
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true      # nothing writes to the image; /tmp is a volume
+            privileged: false
+            runAsNonRoot: true
+            runAsUser: 65532
+            runAsGroup: 65532
+            capabilities:
+              drop:
+                - ALL
+          # The app has no Actuator, so probes hit "/" (static index — no DB call,
+          # so a DB blip won't restart-loop the pod).
+          startupProbe:                        # protects a slow JVM cold start
+            httpGet:
+              path: /
+              port: http
+            periodSeconds: 5
+            failureThreshold: 30               # up to ~150s to become ready
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /
+              port: http
+            periodSeconds: 15
+            timeoutSeconds: 3
+            failureThreshold: 6
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "384Mi"
+            limits:
+              cpu: "1"
+              memory: "768Mi"
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp                  # multipart uploads / java.io.tmpdir
+      volumes:
+        - name: tmp
+          emptyDir:
+            medium: Memory
+            sizeLimit: 64Mi
+      terminationGracePeriodSeconds: 30

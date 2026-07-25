@@ -1,0 +1,163 @@
+/* ============================================================
+   Per-school document layouts (report cards, ID cards, invoices,
+   vouchers, financial reports).
+
+   CLASSIC is the app's original design and needs no rules here —
+   it's simply whatever each document's own <style> block already
+   says. MODERN and MINIMAL override it with selectors one level
+   more specific (body.theme-X .some-class beats .some-class at
+   equal specificity), so this file works regardless of whether
+   it's linked before or after each document's inline styles, and
+   a school that has never picked a theme (no theme-* class on
+   <body>) renders identically to before this feature existed.
+
+   One file for every document type: each uses a different class
+   prefix (rc- report/class cards, inv- invoice, id- ID card,
+   v- voucher, r- financial report), sectioned below.
+   ============================================================ */
+
+/* ===================== MODERN ===================== */
+/* Left-aligned, full-bleed colour header bar; bold sans-serif; solid (not
+   gradient) accent; pill titles become small bold tags.
+
+   Layout (this file) and color (--brand-primary/secondary, set per-school by
+   branding.js from the school's own color picker) are independent choices — MODERN's
+   accent is simply the school's brand color, so "pick a layout" and "pick a color" combine
+   freely instead of each theme forcing its own fixed hue. */
+
+body.theme-modern { --doc-accent: var(--brand-primary, #4338ca); --doc-accent-ink: #ffffff; }
+
+/* -- Report card / Class report (rc-*) -- */
+body.theme-modern .rc-header {
+  border-bottom: none; background: var(--doc-accent); color: #fff;
+  padding: 18px 22px; border-radius: 14px; justify-content: flex-start;
+}
+body.theme-modern .rc-logo { background: rgba(255,255,255,.16); border-radius: 10px; }
+body.theme-modern .rc-logo b { color: #fbbf24; }
+body.theme-modern .rc-school h1 { font-family: 'Inter', sans-serif; font-weight: 800; color: #fff; }
+body.theme-modern .rc-school p { color: rgba(255,255,255,.82); }
+body.theme-modern .rc-title span { border-radius: 6px; background: #111827; letter-spacing: .1em; }
+body.theme-modern table.rc th { background: var(--doc-accent); }
+body.theme-modern .rc-sum-card .v { font-family: 'Inter', sans-serif; font-weight: 800; }
+body.theme-modern .wm { font-family: 'Inter', sans-serif; font-weight: 800; }
+
+/* -- Invoice (inv-*) -- */
+body.theme-modern .inv-top { border-bottom: none; background: var(--doc-accent); color: #fff; padding: 22px 26px; border-radius: 14px; }
+body.theme-modern .inv-logo { background: rgba(255,255,255,.16); border-radius: 10px; }
+body.theme-modern .inv-logo b { color: #fbbf24; }
+body.theme-modern .inv-org h1 { font-family: 'Inter', sans-serif; font-weight: 800; color: #fff; }
+body.theme-modern .inv-org p { color: rgba(255,255,255,.82); }
+body.theme-modern .inv-meta .word { font-family: 'Inter', sans-serif; font-weight: 800; color: #fff; font-size: 1.9rem; }
+body.theme-modern .inv-meta td:first-child { color: rgba(255,255,255,.75); }
+body.theme-modern .inv-meta td:last-child { color: #fff; }
+body.theme-modern table.items th { background: var(--doc-accent); }
+body.theme-modern .totals .due { background: #111827; border-radius: 8px; }
+body.theme-modern .totals .due b { font-family: 'Inter', sans-serif; font-weight: 800; }
+body.theme-modern .inv-note { border-left-color: var(--doc-accent); }
+body.theme-modern .inv-foot .thanks { font-family: 'Inter', sans-serif; font-style: normal; font-weight: 700; color: var(--doc-accent); }
+body.theme-modern .wm { font-family: 'Inter', sans-serif; font-weight: 800; }
+
+/* -- ID card (id-*) -- */
+body.theme-modern .id-top { background: var(--doc-accent); }
+body.theme-modern .id-top::after { display: none; }
+body.theme-modern .id-logo { border-radius: 6px; }
+body.theme-modern .id-top h2 { font-family: 'Inter', sans-serif; font-weight: 800; }
+body.theme-modern .id-role { background: #111827; border-radius: 6px; }
+body.theme-modern .id-back .strip { background: var(--doc-accent); }
+
+/* -- Expense voucher (v-*) -- */
+body.theme-modern .v-top { border-bottom: none; background: var(--doc-accent); color: #fff; padding: 22px 26px; border-radius: 14px; }
+body.theme-modern .v-logo { background: rgba(255,255,255,.16); border-radius: 10px; }
+body.theme-modern .v-logo b { color: #fbbf24; }
+body.theme-modern .v-org h1 { font-family: 'Inter', sans-serif; font-weight: 800; color: #fff; }
+body.theme-modern .v-org p { color: rgba(255,255,255,.82); }
+body.theme-modern .v-meta .word { font-family: 'Inter', sans-serif; font-weight: 800; color: #fff; font-size: 1.5rem; }
+body.theme-modern .v-meta .sub { color: rgba(255,255,255,.7); }
+body.theme-modern .v-meta td:first-child { color: rgba(255,255,255,.75); }
+body.theme-modern .v-meta td:last-child { color: #fff; }
+body.theme-modern .v-top table.items th { background: var(--doc-accent); }
+body.theme-modern table.items th { background: var(--doc-accent); }
+body.theme-modern .totals .paid { background: #111827; border-radius: 8px; }
+body.theme-modern .totals .paid b { font-family: 'Inter', sans-serif; font-weight: 800; }
+body.theme-modern .v-note { border-left-color: var(--doc-accent); color: #334155; background: #f8fafc; }
+body.theme-modern .wm { font-family: 'Inter', sans-serif; font-weight: 800; }
+
+/* -- Financial report (r-*) -- */
+body.theme-modern .r-top { border-bottom: none; background: var(--doc-accent); color: #fff; padding: 18px 22px; border-radius: 14px; }
+body.theme-modern .r-logo { background: rgba(255,255,255,.16); border-radius: 10px; }
+body.theme-modern .r-logo b { color: #fbbf24; }
+body.theme-modern .r-org h1 { font-family: 'Inter', sans-serif; font-weight: 800; color: #fff; }
+body.theme-modern .r-org p { color: rgba(255,255,255,.82); }
+body.theme-modern .r-meta .word { font-family: 'Inter', sans-serif; font-weight: 800; color: #fff; }
+body.theme-modern .r-meta .period { background: #111827; border-radius: 6px; }
+body.theme-modern .r-meta .gen { color: rgba(255,255,255,.7); }
+body.theme-modern table.fees th { background: var(--doc-accent); }
+body.theme-modern table.exp th { background: #111827; }
+body.theme-modern .fee-summary .fs-bal { background: var(--doc-accent); border-radius: 8px; }
+body.theme-modern .fee-summary .fs-bal b { font-family: 'Inter', sans-serif; font-weight: 800; }
+body.theme-modern .wm { font-family: 'Inter', sans-serif; font-weight: 800; }
+
+
+/* ===================== MINIMAL ===================== */
+/* No colour fills, thin 1px rules only, small plain-text logo mark,
+   compact spacing, no watermark. */
+
+body.theme-minimal { --doc-accent: var(--brand-primary, #0f172a); }
+
+body.theme-minimal .wm { display: none; }
+
+/* -- Report card / Class report (rc-*) -- */
+body.theme-minimal .rc-header { border-bottom: 1px solid var(--brand-primary, #0f172a); padding-bottom: 10px; gap: 14px; }
+body.theme-minimal .rc-logo { background: none; border: 1.5px solid var(--brand-primary, #0f172a); color: var(--brand-primary, #0f172a); width: 52px; height: 52px; font-size: 1.1rem; }
+body.theme-minimal .rc-logo b { color: var(--brand-primary, #0f172a); }
+body.theme-minimal .rc-school h1 { font-family: 'Inter', sans-serif; font-weight: 700; font-size: 1.4rem; letter-spacing: -.01em; }
+body.theme-minimal .rc-title span { background: none; color: var(--brand-primary, #0f172a); border: 1px solid var(--brand-primary, #0f172a); border-radius: 0; padding: 4px 16px; font-size: .78rem; }
+body.theme-minimal table.rc th { background: #fff; color: var(--brand-primary, #0f172a); border-bottom: 1.5px solid var(--brand-primary, #0f172a); }
+body.theme-minimal .rc-sum-card { border-radius: 4px; }
+body.theme-minimal .rc-sum-card .v { font-family: 'Inter', sans-serif; font-weight: 700; }
+body.theme-minimal .rc-remark { border-left-width: 2px; border-radius: 0; }
+
+/* -- Invoice (inv-*) -- */
+body.theme-minimal .inv-top { border-bottom: 1px solid var(--brand-primary, #0f172a); padding-bottom: 16px; }
+body.theme-minimal .inv-logo { background: none; border: 1.5px solid var(--brand-primary, #0f172a); color: var(--brand-primary, #0f172a); width: 52px; height: 52px; border-radius: 4px; }
+body.theme-minimal .inv-logo b { color: var(--brand-primary, #0f172a); }
+body.theme-minimal .inv-org h1 { font-family: 'Inter', sans-serif; font-weight: 700; font-size: 1.25rem; }
+body.theme-minimal .inv-meta .word { font-family: 'Inter', sans-serif; font-weight: 700; font-size: 1.5rem; letter-spacing: .12em; color: var(--brand-primary, #0f172a); }
+body.theme-minimal table.items th { background: #fff; color: var(--brand-primary, #0f172a); border-bottom: 1.5px solid var(--brand-primary, #0f172a); }
+body.theme-minimal .totals .due { background: #fff; color: var(--brand-primary, #0f172a); border: 1.5px solid var(--brand-primary, #0f172a); border-radius: 4px; }
+body.theme-minimal .totals .due b { font-family: 'Inter', sans-serif; font-weight: 700; }
+body.theme-minimal .inv-note { border-left-width: 2px; border-radius: 0; background: #fff; border: 1px solid #e2e8f0; border-left-width: 2px; border-left-color: var(--brand-primary, #0f172a); }
+body.theme-minimal .inv-foot .thanks { font-family: 'Inter', sans-serif; font-style: normal; font-weight: 600; color: var(--brand-primary, #0f172a); font-size: 1rem; }
+
+/* -- ID card (id-*) -- */
+body.theme-minimal .id-top { background: var(--brand-primary, #0f172a); }
+body.theme-minimal .id-top::after { display: none; }
+body.theme-minimal .id-logo { background: none; border: 1px solid rgba(255,255,255,.5); border-radius: 4px; }
+body.theme-minimal .id-top h2 { font-family: 'Inter', sans-serif; font-weight: 700; }
+body.theme-minimal .id-role { background: none; border: 1px solid var(--brand-primary, #0f172a); color: var(--brand-primary, #0f172a); border-radius: 0; }
+body.theme-minimal .id-back .strip { background: var(--brand-primary, #0f172a); height: 24px; }
+
+/* -- Expense voucher (v-*) -- */
+body.theme-minimal .v-top { border-bottom: 1px solid var(--brand-primary, #0f172a); padding-bottom: 16px; }
+body.theme-minimal .v-logo { background: none; border: 1.5px solid var(--brand-primary, #0f172a); color: var(--brand-primary, #0f172a); width: 52px; height: 52px; border-radius: 4px; }
+body.theme-minimal .v-logo b { color: var(--brand-primary, #0f172a); }
+body.theme-minimal .v-org h1 { font-family: 'Inter', sans-serif; font-weight: 700; font-size: 1.25rem; }
+body.theme-minimal .v-meta .word { font-family: 'Inter', sans-serif; font-weight: 700; font-size: 1.15rem; letter-spacing: .1em; color: var(--brand-primary, #0f172a); }
+body.theme-minimal table.items th { background: #fff; color: var(--brand-primary, #0f172a); border-bottom: 1.5px solid var(--brand-primary, #0f172a); }
+body.theme-minimal .totals .paid { background: #fff; color: var(--brand-primary, #0f172a); border: 1.5px solid var(--brand-primary, #0f172a); border-radius: 4px; }
+body.theme-minimal .totals .paid b { font-family: 'Inter', sans-serif; font-weight: 700; }
+body.theme-minimal .v-note { background: #fff; border: 1px solid #e2e8f0; border-left-width: 2px; border-left-color: var(--brand-primary, #0f172a); border-radius: 0; color: #334155; }
+
+/* -- Financial report (r-*) -- */
+body.theme-minimal .r-top { border-bottom: 1px solid var(--brand-primary, #0f172a); padding-bottom: 14px; }
+body.theme-minimal .r-logo { background: none; border: 1.5px solid var(--brand-primary, #0f172a); color: var(--brand-primary, #0f172a); width: 48px; height: 48px; border-radius: 4px; }
+body.theme-minimal .r-logo b { color: var(--brand-primary, #0f172a); }
+body.theme-minimal .r-org h1 { font-family: 'Inter', sans-serif; font-weight: 700; font-size: 1.2rem; }
+body.theme-minimal .r-meta .word { font-family: 'Inter', sans-serif; font-weight: 700; }
+body.theme-minimal .r-meta .period { background: none; border: 1px solid var(--brand-primary, #0f172a); color: var(--brand-primary, #0f172a); border-radius: 0; }
+body.theme-minimal .card { border-radius: 4px; }
+body.theme-minimal .card .v { font-family: 'Inter', sans-serif; font-weight: 700; }
+body.theme-minimal table.rep th { background: #fff !important; color: var(--brand-primary, #0f172a) !important; border-bottom: 1.5px solid var(--brand-primary, #0f172a); }
+body.theme-minimal table.rep tfoot td { background: #fff !important; border-top: 1.5px solid var(--brand-primary, #0f172a); }
+body.theme-minimal .fee-summary .fs-bal { background: #fff; color: var(--brand-primary, #0f172a); border: 1.5px solid var(--brand-primary, #0f172a); border-radius: 4px; }
+body.theme-minimal .fee-summary .fs-bal b { font-family: 'Inter', sans-serif; font-weight: 700; }

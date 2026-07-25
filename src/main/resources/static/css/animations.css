@@ -1,0 +1,48 @@
+/* Keyframe animations & motion utilities */
+
+@keyframes float {
+  0%,100% { transform: translateY(0); }
+  50%     { transform: translateY(-12px); }
+}
+@keyframes slideIn {
+  from { opacity: 0; transform: translateX(30px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes pulseRing {
+  0%   { box-shadow: 0 0 0 0 rgba(37,211,102,.5); }
+  70%  { box-shadow: 0 0 0 16px rgba(37,211,102,0); }
+  100% { box-shadow: 0 0 0 0 rgba(37,211,102,0); }
+}
+@keyframes shimmer {
+  0% { background-position: -400px 0; }
+  100% { background-position: 400px 0; }
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.fab.wa { animation: pulseRing 2.4s infinite; }
+
+.spinner {
+  width: 40px; height: 40px; border-radius: 50%;
+  border: 3px solid var(--border); border-top-color: var(--brand-400);
+  animation: spin .8s linear infinite; margin: 30px auto;
+}
+
+.skeleton {
+  background: linear-gradient(90deg, var(--surface-2) 25%, var(--border) 37%, var(--surface-2) 63%);
+  background-size: 800px 100%; animation: shimmer 1.4s infinite linear; border-radius: 8px;
+}
+
+/* staggered reveal helper (applied by JS) */
+.stagger > * { opacity: 0; animation: fadeUp .6s ease forwards; }
+.stagger > *:nth-child(1){ animation-delay:.05s }
+.stagger > *:nth-child(2){ animation-delay:.15s }
+.stagger > *:nth-child(3){ animation-delay:.25s }
+.stagger > *:nth-child(4){ animation-delay:.35s }
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}

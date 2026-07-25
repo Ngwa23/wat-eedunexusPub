@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Class Report — EEduNexus (World Advanced Technology)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/print.css" />
+  <link rel="stylesheet" href="css/doc-themes.css" />
+  <style>
+    .rc-header { display:flex; align-items:center; gap:20px; border-bottom:3px solid var(--brand-primary, #1e3a8a); padding-bottom:18px; }
+    .rc-logo { width:70px;height:70px;border-radius:16px;background:linear-gradient(135deg,var(--brand-primary, #1e3a8a),var(--brand-primary-light, #3b82f6));color:#fff;display:grid;place-items:center;font-family:'Playfair Display',serif;font-weight:800;font-size:1.5rem;flex:none; }
+    .rc-logo b { color:var(--brand-secondary-light, #f2d98a); }
+    .rc-school h1 { font-family:'Playfair Display',serif; margin:0; font-size:1.8rem; color:var(--brand-primary, #1e3a8a); }
+    .rc-school p { margin:2px 0 0; color:#475569; font-size:.82rem; }
+    .rc-title { text-align:center; margin:22px 0; }
+    .rc-title span { display:inline-block; background:var(--brand-primary, #1e3a8a); color:#fff; padding:8px 26px; border-radius:999px; font-weight:700; letter-spacing:.06em; }
+    .rc-meta { display:grid; grid-template-columns:1fr 1fr; gap:8px 30px; margin:20px 0; }
+    .rc-meta .m { display:flex; justify-content:space-between; border-bottom:1px dotted #cbd5e1; padding:7px 0; font-size:.92rem; }
+    .rc-meta .m b { color:#0f172a; }
+    .rc-meta .m span:first-child { color:#64748b; }
+    .rc-summary { display:flex; gap:16px; margin:22px 0; flex-wrap:wrap; }
+    .rc-sum-card { flex:1; min-width:140px; border:1px solid #e2e8f0; border-radius:14px; padding:16px; text-align:center; }
+    .rc-sum-card .v { font-family:'Playfair Display',serif; font-size:2rem; color:var(--brand-primary, #1e3a8a); }
+    .rc-sum-card .l { color:#64748b; font-size:.8rem; }
+    h4.sec { margin:26px 0 8px; color:var(--brand-primary, #1e3a8a); font-size:1rem; letter-spacing:.02em; }
+    table.rc { width:100%; border-collapse:collapse; margin-top:8px; font-size:.9rem; }
+    table.rc th { background:var(--brand-primary, #1e3a8a); color:#fff; padding:10px 12px; text-align:left; font-size:.76rem; letter-spacing:.04em; }
+    table.rc th.c, table.rc td.c { text-align:center; }
+    table.rc td { padding:9px 12px; border-bottom:1px solid #e2e8f0; }
+    table.rc tr:nth-child(even) td { background:#f8fafc; }
+    .grade-pill { font-weight:700; padding:2px 10px; border-radius:999px; }
+    .rank-1 td { background:#fffbeb !important; }
+    .rank-badge { display:inline-grid; place-items:center; width:24px; height:24px; border-radius:999px; background:var(--brand-primary, #1e3a8a); color:#fff; font-size:.78rem; font-weight:700; }
+    .rc-sign { display:flex; justify-content:space-between; margin-top:56px; }
+    .rc-sign .s { text-align:center; width:200px; }
+    .rc-sign .line { border-top:1.5px solid #0f172a; margin-bottom:6px; }
+    .rc-sign small { color:#64748b; }
+    .wm { position:absolute; top:45%; left:50%; transform:translate(-50%,-50%) rotate(-30deg); font-family:'Playfair Display',serif; font-size:7rem; color:color-mix(in srgb, var(--brand-primary, #1e3a8a) 5%, transparent); pointer-events:none; white-space:nowrap; }
+  </style>
+</head>
+<body class="printable">
+  <div class="doc-toolbar no-print">
+    <button class="btn btn-gold" onclick="window.print()">🖨️ Print / Save as PDF</button>
+    <button class="btn btn-ghost" style="color:#fff;border-color:#475569" onclick="downloadSheetAsPdf('.sheet', 'Class-Report.pdf', {button:this})">⬇️ Download PDF</button>
+    <button class="btn btn-ghost" style="color:#fff;border-color:#475569" onclick="window.close()">Close</button>
+  </div>
+
+  <div class="sheet" id="sheet">
+    <div class="spinner"></div>
+  </div>
+
+  <script src="js/cache.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/branding.js"></script>
+  <script src="js/vendor/html2canvas.min.js"></script>
+  <script src="js/vendor/jspdf.umd.min.js"></script>
+  <script src="js/pdf-download.js"></script>
+  <script>
+    const params = new URLSearchParams(location.search);
+    const className = params.get("className") || "";
+    const term = params.get("term") || "";
+    const gradeColor = { A: "#16a34a", B: "#2563eb", C: "#d97706", D: "#d97706", F: "#dc2626", "—": "#64748b" };
+    const pill = (g) => `<span class="grade-pill" style="background:${(gradeColor[g] || "#64748b")}22;color:${gradeColor[g] || "#64748b"}">${esc(g || "—")}</span>`;
+
+    (async function () {
+      const sheet = document.getElementById("sheet");
+      try {
+        const [d, brand] = await Promise.all([
+          API.get(`/api/report-cards/class?className=${encodeURIComponent(className)}&term=${encodeURIComponent(term)}`),
+          fetchSchoolBrand(),
+        ]);
+        document.title = `Class Report — ${brand.name}`;
+        const hi = d.highest, lo = d.lowest;
+        sheet.innerHTML = `
+          <div class="wm">${esc(brand.watermark)}</div>
+          <div class="rc-header">
+            <div class="rc-logo">${brand.logoHtml}</div>
+            <div class="rc-school">
+              <h1>${esc(brand.name)}</h1>
+              ${brand.addressLine ? `<p>${esc(brand.addressLine)}</p>` : ""}
+              ${brand.email ? `<p>${esc(brand.email)}</p>` : ""}
+            </div>
+          </div>
+          <div class="rc-title"><span>CLASS PERFORMANCE REPORT</span></div>
+          <div class="rc-meta">
+            <div class="m"><span>Class</span><b>${esc(d.className)}</b></div>
+            <div class="m"><span>Term / Period</span><b>${esc(d.term)}</b></div>
+            <div class="m"><span>Total Pupils</span><b>${d.studentCount}</b></div>
+            <div class="m"><span>Pupils Graded</span><b>${d.gradedCount} of ${d.studentCount}</b></div>
+          </div>
+
+          <div class="rc-summary">
+            <div class="rc-sum-card"><div class="v">${d.classAverage}</div><div class="l">Class Average</div></div>
+            <div class="rc-sum-card"><div class="v" style="color:${gradeColor[d.classGrade] || "var(--brand-primary, #1e3a8a)"}">${esc(d.classGrade)}</div><div class="l">Class Grade</div></div>
+            <div class="rc-sum-card"><div class="v">${d.passRate}%</div><div class="l">Pass Rate (≥${d.passMark})</div></div>
+            <div class="rc-sum-card"><div class="v" style="font-size:1.15rem">${hi ? esc(hi.fullName) : "—"}</div><div class="l">Top Pupil${hi ? " · " + hi.average : ""}</div></div>
+          </div>
+
+          <h4 class="sec">Subject Averages &amp; Best Pupil (whole class)</h4>
+          <table class="rc">
+            <thead><tr><th>Subject</th><th class="c">Pupils</th><th class="c">Class Average</th><th class="c">Grade</th><th>🏆 Best Pupil</th></tr></thead>
+            <tbody>
+              ${(d.subjectAverages || []).map(s => `<tr>
+                <td><b>${esc(s.subject)}</b></td>
+                <td class="c">${s.count}</td>
+                <td class="c">${s.average}</td>
+                <td class="c">${pill(s.grade)}</td>
+                <td>${s.leader ? esc(s.leader.name) + ` <b>(${s.leader.score})</b>` : "—"}</td>
+              </tr>`).join("") || `<tr><td colspan="5" style="text-align:center;color:#94a3b8;padding:20px">No grades recorded for this class/period.</td></tr>`}
+            </tbody>
+          </table>
+
+          ${(d.subjectAverages || []).length ? `<h4 class="sec">Per-Subject Rankings — who is best at each subject</h4>
+          ${d.subjectAverages.map(s => `
+            <div style="margin:10px 0;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;break-inside:avoid">
+              <div style="background:#f1f5f9;padding:8px 14px;font-weight:700;color:var(--brand-primary, #1e3a8a)">${esc(s.subject)} <span style="font-weight:500;color:#64748b">· class average ${s.average} · ${s.count} pupil${s.count === 1 ? "" : "s"}</span></div>
+              <table class="rc" style="margin:0">
+                <tbody>
+                  ${(s.students || []).map(st => `<tr class="${st.rank === 1 ? "rank-1" : ""}">
+                    <td class="c" style="width:64px"><span class="rank-badge">${st.rank}</span></td>
+                    <td>${esc(st.name)}</td>
+                    <td class="c" style="width:96px"><b>${st.score}</b></td>
+                  </tr>`).join("")}
+                </tbody>
+              </table>
+            </div>`).join("")}` : ""}
+
+          <h4 class="sec">Pupil Rankings</h4>
+          <table class="rc">
+            <thead><tr><th class="c">Rank</th><th>Pupil</th><th>Adm #</th><th class="c">Subjects</th><th class="c">Average</th><th class="c">Grade</th><th>Assessment</th></tr></thead>
+            <tbody>
+              ${(d.students || []).map(st => `<tr class="${st.rank === 1 ? "rank-1" : ""}">
+                <td class="c">${st.rank ? `<span class="rank-badge">${st.rank}</span>` : "—"}</td>
+                <td><b>${esc(st.fullName)}</b></td>
+                <td>${esc(st.admissionNo || "—")}</td>
+                <td class="c">${st.subjectCount}</td>
+                <td class="c"><b>${st.average}</b></td>
+                <td class="c">${pill(st.overallGrade)}</td>
+                <td>${esc(st.remark)}</td>
+              </tr>`).join("") || `<tr><td colspan="7" style="text-align:center;color:#94a3b8;padding:20px">No pupils registered in this class.</td></tr>`}
+            </tbody>
+          </table>
+
+          <div class="rc-sign">
+            <div class="s"><div class="line"></div><small>Class Teacher</small></div>
+            <div class="s"><div class="line"></div><small>Head of School</small></div>
+          </div>`;
+      } catch (err) {
+        sheet.innerHTML = `<div style="text-align:center;padding:60px;color:#dc2626">⚠️ ${esc(err.message || "Could not load class report.")}<br><br><a href="dashboard.html">← Back to dashboard</a></div>`;
+      }
+    })();
+
+    function esc(s){ return String(s ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m])); }
+  </script>
+</body>
+</html>

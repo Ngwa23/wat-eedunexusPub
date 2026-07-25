@@ -1,0 +1,10 @@
+[build]
+  publish = "src/main/resources/static"
+
+# Multi-page static site (no client-side router), so no SPA catch-all rewrite —
+# each .html file is served directly at its own path.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"

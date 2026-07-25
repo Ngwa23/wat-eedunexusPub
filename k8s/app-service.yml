@@ -1,0 +1,15 @@
+# WAT-EEduNexus (app) — Service. Fronts the app pods on port 80 for the Ingress.
+apiVersion: v1
+kind: Service
+metadata:
+  name: wat-eedunexus
+  labels:
+    app: wat-eedunexus
+spec:
+  type: ClusterIP
+  selector:
+    app: wat-eedunexus
+  ports:
+    - name: http
+      port: 80
+      targetPort: http

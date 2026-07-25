@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Financial Report — EEduNexus (World Advanced Technology)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/print.css" />
+  <link rel="stylesheet" href="css/doc-themes.css" />
+  <style>
+    .sheet { width: 297mm; }               /* landscape A4 for the wide itemized tables */
+    @page { size: A4 landscape; margin: 12mm; }
+    .r-top { display:flex; justify-content:space-between; gap:24px; align-items:flex-start; padding-bottom:20px; border-bottom:2px solid var(--brand-primary, #1e3a8a); flex-wrap:wrap; }
+    .r-brand { display:flex; gap:16px; align-items:center; }
+    .r-logo { width:60px;height:60px;border-radius:14px;background:linear-gradient(135deg,var(--brand-primary, #1e3a8a),var(--brand-primary-light, #3b82f6));color:#fff;display:grid;place-items:center;font-family:'Playfair Display',serif;font-weight:800;font-size:1.3rem;letter-spacing:-1px;flex:none; }
+    .r-logo b{color:var(--brand-secondary-light, #f2d98a)}
+    .r-org h1 { font-family:'Playfair Display',serif; margin:0; font-size:1.4rem; color:var(--brand-primary, #1e3a8a); }
+    .r-org p { margin:2px 0 0; color:#64748b; font-size:.78rem; line-height:1.5; }
+    .r-meta { text-align:right; }
+    .r-meta .word { font-family:'Playfair Display',serif; font-size:1.6rem; color:#0f172a; margin:0; line-height:1.1; }
+    .r-meta .period { margin-top:8px; display:inline-block; background:var(--brand-primary, #1e3a8a); color:#fff; padding:5px 16px; border-radius:999px; font-weight:700; font-size:.8rem; }
+    .r-meta .gen { margin-top:8px; color:#94a3b8; font-size:.72rem; }
+
+    .cards { display:flex; gap:14px; margin:22px 0; flex-wrap:wrap; }
+    .card { flex:1; min-width:150px; border:1px solid #e2e8f0; border-radius:12px; padding:16px; }
+    .card .l { font-size:.7rem; text-transform:uppercase; letter-spacing:.08em; color:#94a3b8; font-weight:700; }
+    .card .v { font-family:'Playfair Display',serif; font-size:1.7rem; margin-top:4px; }
+
+    .sec-title { display:flex; justify-content:space-between; align-items:center; margin:22px 0 8px; }
+    .sec-title h2 { font-family:'Inter',sans-serif; font-size:1.05rem; margin:0; color:#0f172a; }
+    .sec-title b { font-size:1rem; }
+    table.rep { width:100%; border-collapse:collapse; font-size:.8rem; }
+    table.rep th { color:#fff; padding:9px 10px; text-align:left; font-size:.68rem; letter-spacing:.03em; text-transform:uppercase; }
+    table.rep th.r, table.rep td.r { text-align:right; }
+    table.rep td { padding:8px 10px; border-bottom:1px solid #e2e8f0; color:#334155; }
+    table.rep tr:nth-child(even) td { background:#f8fafc; }
+    table.fees th { background:var(--brand-primary, #1e3a8a); }
+    table.exp th { background:#7c2d12; }
+    table.rep tfoot td { font-weight:800; background:#eef2ff !important; color:#0f172a; border-top:2px solid currentColor; }
+    table.exp tfoot td { background:#fff1ec !important; }
+
+    .fee-summary { width:320px; margin:12px 0 6px auto; font-size:.85rem; }
+    .fee-summary .fs-row { display:flex; justify-content:space-between; padding:7px 2px; border-bottom:1px solid #eef2f7; }
+    .fee-summary .fs-row span { color:#64748b; }
+    .fee-summary .fs-row b { color:#0f172a; }
+    .fee-summary .fs-bal { display:flex; justify-content:space-between; align-items:center; background:var(--brand-primary, #1e3a8a); color:#fff; border-radius:10px; padding:11px 16px; margin-top:10px; }
+    .fee-summary .fs-bal span { font-size:.82rem; opacity:.9; }
+    .fee-summary .fs-bal b { font-family:'Playfair Display',serif; font-size:1.35rem; }
+
+    .r-sign { display:flex; justify-content:space-between; margin-top:40px; }
+    .r-sign .s { text-align:center; width:250px; }
+    .r-sign .line { border-top:1.5px solid #0f172a; margin-bottom:6px; }
+    .r-sign small { color:#64748b; }
+    .wm { position:absolute; top:52%; left:50%; transform:translate(-50%,-50%) rotate(-22deg); font-family:'Playfair Display',serif; font-size:7rem; color:color-mix(in srgb, var(--brand-primary, #1e3a8a) 4%, transparent); pointer-events:none; white-space:nowrap; z-index:0; }
+    .sheet > * { position:relative; z-index:1; }
+  </style>
+</head>
+<body class="printable">
+  <div class="doc-toolbar no-print">
+    <button class="btn btn-gold" onclick="window.print()">🖨️ Print / Save as PDF</button>
+    <button class="btn btn-ghost" style="color:#fff;border-color:#475569" onclick="downloadSheetAsPdf('.sheet', 'Financial-Report.pdf', {button:this})">⬇️ Download PDF</button>
+    <button class="btn btn-ghost" style="color:#fff;border-color:#475569" onclick="window.close()">Close</button>
+  </div>
+
+  <div class="sheet" id="sheet"><div class="spinner"></div></div>
+
+  <script src="js/cache.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/branding.js"></script>
+  <script src="js/vendor/html2canvas.min.js"></script>
+  <script src="js/vendor/jspdf.umd.min.js"></script>
+  <script src="js/pdf-download.js"></script>
+  <script>
+    (async function () {
+      const sheet = document.getElementById("sheet");
+      let r;
+      try { r = JSON.parse(localStorage.getItem("vec-report")); } catch (_) {}
+      if (!r) { sheet.innerHTML = `<div style="text-align:center;padding:60px;color:#dc2626">⚠️ No report data. <a href="dashboard.html#reports">← Build a report</a></div>`; return; }
+      const brand = await fetchSchoolBrand();
+      document.title = `Financial Report — ${brand.name}`;
+
+      // Column metadata (mirrors the dashboard builder) — the report only carries
+      // the column KEYS that were selected, so we filter these to know what to draw.
+      const FEE_COLS = [
+        { k: "student", h: "Student Name" }, { k: "className", h: "Class" },
+        { k: "description", h: "Description" }, { k: "term", h: "Term/Installment" },
+        { k: "dueDate", h: "Due Date", date: true }, { k: "date", h: "Date", date: true },
+        { k: "amount", h: "Amount", money: true, right: true },
+      ];
+      const EXP_COLS = [
+        { k: "date", h: "Date", date: true }, { k: "description", h: "Description" },
+        { k: "payee", h: "Payee" }, { k: "category", h: "Category" },
+        { k: "method", h: "Method" }, { k: "reference", h: "Reference" },
+        { k: "status", h: "Status" }, { k: "amount", h: "Amount", money: true, right: true },
+      ];
+      // Back-compat: older saved reports had no sections / column lists.
+      const sec = r.sections || { cards: true, fees: r.type !== "expenses", expenses: r.type !== "fees" };
+      const showF = sec.fees, showE = sec.expenses, showCards = sec.cards !== false;
+      const feeCols = FEE_COLS.filter(col => !r.feeCols || r.feeCols.includes(col.k));
+      const expCols = EXP_COLS.filter(col => !r.expCols || r.expCols.includes(col.k));
+      const gen = new Date(r.generatedAt || Date.now()).toLocaleString();
+
+      // Fee collection split (Charged / Collected / Outstanding). Back-compat: older saved
+      // reports carried no paid data, so derive from the rows, and if even that is absent
+      // (pre-update reports) omit the paid/balance figures entirely.
+      const feePaidTotal = r.feePaidTotal != null ? Number(r.feePaidTotal)
+        : (r.feeRows || []).some(x => x.paid != null) ? (r.feeRows || []).reduce((s, x) => s + Number(x.paid || 0), 0)
+        : null;
+      const hasPaid = feePaidTotal != null;
+      const feeBalanceTotal = !hasPaid ? null
+        : (r.feeBalanceTotal != null ? Number(r.feeBalanceTotal) : Number(r.feeTotal || 0) - feePaidTotal);
+
+      const cards = !showCards ? "" : [
+        showF ? card("Total Pupil Fees", brand.money(r.feeTotal), "#16a34a") : "",
+        (showF && hasPaid) ? card("Fees Collected", brand.money(feePaidTotal), "#0f766e") : "",
+        (showF && hasPaid) ? card("Balance Outstanding", brand.money(feeBalanceTotal), feeBalanceTotal > 0 ? "#dc2626" : "#16a34a") : "",
+        showE ? card("Total Expenditures", brand.money(r.expenseTotal), "#be123c") : "",
+        (showF && showE) ? card("Net Balance", brand.money(r.net), r.net >= 0 ? "#0f766e" : "#dc2626") : "",
+      ].join("");
+
+      const cellTd = (col, x) => {
+        const v = x[col.k];
+        if (col.money) return `<td class="r">${brand.money(v)}</td>`;
+        if (col.date) return `<td>${date(v)}</td>`;
+        return `<td>${esc(v ?? "—")}</td>`;
+      };
+      const drawTable = (cls, cols, rows, total, empty) => {
+        const body = (rows && rows.length) ? rows.map(x => `<tr>${cols.map(col => cellTd(col, x)).join("")}</tr>`).join("")
+          : `<tr><td colspan="${cols.length}" style="text-align:center;color:#94a3b8;padding:18px">${empty}</td></tr>`;
+        const amtIdx = cols.findIndex(col => col.k === "amount");
+        const foot = amtIdx >= 0
+          ? `<tr><td colspan="${amtIdx}">TOTAL</td><td class="r">${brand.money(total)}</td>${amtIdx < cols.length - 1 ? `<td colspan="${cols.length - amtIdx - 1}"></td>` : ""}</tr>`
+          : `<tr><td colspan="${cols.length}" class="r">TOTAL: ${brand.money(total)}</td></tr>`;
+        return `<table class="rep ${cls}"><thead><tr>${cols.map(col => `<th class="${col.right ? "r" : ""}">${col.h}</th>`).join("")}</tr></thead>
+            <tbody>${body}</tbody>
+            <tfoot>${foot}</tfoot></table>`;
+      };
+
+      let sections = "";
+      if (showF) {
+        const feeSummary = !hasPaid ? "" : `
+          <div class="fee-summary">
+            <div class="fs-row"><span>Total Charged</span><b>${brand.money(r.feeTotal)}</b></div>
+            <div class="fs-row"><span>Amount Collected</span><b style="color:#0f766e">− ${brand.money(feePaidTotal)}</b></div>
+            <div class="fs-bal"><span>Balance Remaining</span><b>${brand.money(feeBalanceTotal)}</b></div>
+          </div>`;
+        sections += `
+          <div class="sec-title"><h2>🎓 Pupil Fees</h2><b style="color:#16a34a">Total: ${brand.money(r.feeTotal)}</b></div>
+          ${drawTable("fees", feeCols, r.feeRows, r.feeTotal, "No pupil fees selected.")}
+          ${feeSummary}`;
+      }
+      if (showE) {
+        sections += `
+          <div class="sec-title"><h2>🧾 Expenditures</h2><b style="color:#be123c">Total: ${brand.money(r.expenseTotal)}</b></div>
+          ${drawTable("exp", expCols, r.expenseRows, r.expenseTotal, "No expenditures selected.")}`;
+      }
+
+      sheet.innerHTML = `
+        <div class="wm">${esc(brand.watermark)}</div>
+        <div class="r-top">
+          <div class="r-brand">
+            <div class="r-logo">${brand.logoHtml}</div>
+            <div class="r-org"><h1>${esc(brand.name)}</h1>
+              <p>${[brand.address, brand.phone, brand.email].filter(Boolean).map(esc).join(" · ")}</p></div>
+          </div>
+          <div class="r-meta">
+            <p class="word">${esc(r.title || "Financial Report")}</p>
+            <div class="period">${esc(r.periodLabel || "")}</div>
+            <div class="gen">${r.from ? "Range: " + esc(r.from) + " → " + esc(r.to || "…") + "<br>" : ""}Generated ${esc(gen)}</div>
+          </div>
+        </div>
+        <div class="cards">${cards}</div>
+        ${sections}
+        <div class="r-sign">
+          <div class="s"><div class="line"></div><small>Prepared By — Bursar</small></div>
+          <div class="s"><div class="line"></div><small>Approved By — Head of School</small></div>
+        </div>`;
+
+      function card(l, v, color) { return `<div class="card"><div class="l">${l}</div><div class="v" style="color:${color}">${v}</div></div>`; }
+    })();
+
+    function date(d){ if(!d) return "—"; const dt=new Date(d); return isNaN(dt)?esc(d):dt.toLocaleDateString(undefined,{year:"numeric",month:"short",day:"numeric"}); }
+    function esc(s){ return String(s ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m])); }
+  </script>
+</body>
+</html>

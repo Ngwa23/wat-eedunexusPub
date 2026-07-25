@@ -1,0 +1,280 @@
+# =============================================================================
+# WAT-EEduNexus — hardened Docker Compose deployment
+#
+#   app       Spring Boot (distroless, non-root) — the only service exposed
+#   postgres  PostgreSQL 16 — internal network only, never published
+#   redis     Redis 7 (password-protected) — internal network only
+#
+# Usage:
+#   cp .env.example .env      # then fill in strong secrets (see that file)
+#   docker compose up -d --build
+#   open http://localhost:8080
+#
+# Secrets are read from .env (git-ignored) — never hard-code them here.
+# =============================================================================
+name: wat-eedunexus
+
+# ---- Reusable hardening anchors ----------------------------------------------
+x-security-common: &security-common
+  restart: unless-stopped
+  security_opt:
+    - no-new-privileges:true          # block setuid privilege escalation
+  logging:                            # cap log growth so a chatty container can't fill the disk
+    driver: json-file
+    options:
+      max-size: "10m"
+      max-file: "3"
+
+services:
+  # ---------------------------------------------------------------------------
+  app:
+    <<: *security-common
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: wateedunexus:v5
+    # Bound to loopback: the app is meant to sit behind a host reverse proxy
+    # (nginx/Caddy w/ TLS). Change to "8080:8080" only if you intentionally want
+    # it reachable from the LAN.
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_NAME: ${POSTGRES_DB}
+      DB_USER: ${POSTGRES_USER}
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+      # Relaxed-bound by Spring Boot to spring.data.redis.password — no code change needed.
+      SPRING_DATA_REDIS_PASSWORD: ${REDIS_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+      # Blank unless the frontend is deployed separately (e.g. Netlify/Vercel) —
+      # see app.cors.allowed-origins in application.properties.
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-}
+      SEED_ADMIN_EMAIL: ${SEED_ADMIN_EMAIL}
+      SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD}
+      # Optional super-admin seed (blank email disables it).
+      SEED_SUPERADMIN_NAME: ${SEED_SUPERADMIN_NAME:-}
+      SEED_SUPERADMIN_EMAIL: ${SEED_SUPERADMIN_EMAIL:-}
+      SEED_SUPERADMIN_PASSWORD: ${SEED_SUPERADMIN_PASSWORD:-}
+      # Extra super-admin seeds (blank email disables each slot).
+      SEED_SUPERADMIN2_NAME: ${SEED_SUPERADMIN2_NAME:-}
+      SEED_SUPERADMIN2_EMAIL: ${SEED_SUPERADMIN2_EMAIL:-}
+      SEED_SUPERADMIN2_PASSWORD: ${SEED_SUPERADMIN2_PASSWORD:-}
+      SEED_SUPERADMIN3_NAME: ${SEED_SUPERADMIN3_NAME:-}
+      SEED_SUPERADMIN3_EMAIL: ${SEED_SUPERADMIN3_EMAIL:-}
+      SEED_SUPERADMIN3_PASSWORD: ${SEED_SUPERADMIN3_PASSWORD:-}
+      # Public-site chatbot (blank disables it — see PublicChatbotService).
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      # Keep the JVM heap inside the container memory limit.
+      JAVA_TOOL_OPTIONS: "-XX:MaxRAMPercentage=75.0 -Djava.security.egd=file:/dev/./urandom"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    # ---- container hardening ----
+    user: "65532:65532"               # distroless "nonroot"; enforce it explicitly
+    read_only: true                   # immutable root FS...
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=256m  # ...with a writable /tmp for multipart uploads (backup restore can be sizable)
+    volumes:
+      # SUPERADMIN-triggered/scheduled backups (see DatabaseBackupService) — separate from
+      # db-backup's own raw pg_dump files in ./backups so the two never collide on filenames.
+      - ./backups/app:/app/backups
+    cap_drop:
+      - ALL                           # the JVM needs no Linux capabilities
+    init: true                        # proper PID 1 signal handling / zombie reaping
+    networks:
+      - frontend
+      - backend
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 1024M  # 768M + headroom for the 256M /tmp tmpfs (backup restore uploads)
+        reservations:
+          cpus: "0.25"
+          memory: 384M
+    # NOTE: no container HEALTHCHECK here — the distroless image has no shell or
+    # curl to run one. Readiness ordering for *dependents* is handled by the DB
+    # and Redis healthchecks below; a real orchestrator (see k8s/) probes "/".
+
+  # ---------------------------------------------------------------------------
+  postgres:
+    <<: *security-common
+    build:
+      context: ./docker/postgres
+      dockerfile: Dockerfile
+    image: wateedunexuspostgre:v5
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      # Enforce password auth (scram) for TCP connections from the app.
+      POSTGRES_HOST_AUTH_METHOD: scram-sha-256
+      POSTGRES_INITDB_ARGS: "--auth-host=scram-sha-256"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB} -h 127.0.0.1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    # ---- container hardening ----
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /run/postgresql
+    cap_drop:
+      - ALL
+    # Minimal caps the official entrypoint needs to init the datadir and drop from
+    # root to the 'postgres' user.
+    cap_add:
+      - CHOWN
+      - DAC_OVERRIDE
+      - FOWNER
+      - SETGID
+      - SETUID
+    networks:
+      - backend                       # NOT on frontend, and no published ports → host-invisible
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M
+
+  # ---------------------------------------------------------------------------
+  redis:
+    <<: *security-common
+    build:
+      context: ./docker/redis
+      dockerfile: Dockerfile
+    image: wateedunexusredis:v5
+    # Password + AOF/RDB persistence + LRU eviction are baked into the image
+    # (docker/redis/redis.conf + entrypoint.sh); the password is injected from
+    # REDIS_PASSWORD below at start-up.
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a \"$${REDIS_PASSWORD}\" ping | grep -q PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD}   # available to the healthcheck shell
+    # ---- container hardening ----
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    # Minimal caps the official entrypoint needs to (re)claim /data ownership and
+    # drop from root to the 'redis' user — mirrors the postgres service. Without
+    # CHOWN/DAC_OVERRIDE the entrypoint can't fix a drifted volume and AOF writes
+    # fail with "Permission denied".
+    cap_add:
+      - CHOWN
+      - DAC_OVERRIDE
+      - FOWNER
+      - SETGID
+      - SETUID                         # entrypoint drops root → 'redis' user
+    networks:
+      - backend
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 256M
+
+  # ---------------------------------------------------------------------------
+  # Automatic database backups: dumps the app's Postgres data to ./backups on a
+  # schedule (default every 6h, keeping the newest 14). Reuses the Postgres image
+  # (it already ships pg_dump), so it needs no build of its own.
+  db-backup:
+    <<: *security-common
+    image: wateedunexuspostgre:v5
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      BACKUP_INTERVAL_HOURS: ${BACKUP_INTERVAL_HOURS:-6}
+      BACKUP_KEEP: ${BACKUP_KEEP:-14}
+    volumes:
+      - ./docker/backup/backup.sh:/usr/local/bin/backup.sh:ro
+      - ./backups:/backups                  # host-mounted so dumps survive `docker compose down -v`
+    entrypoint: ["/bin/sh", "/usr/local/bin/backup.sh"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    networks:
+      - backend                             # same isolated network as Postgres
+
+  # ---------------------------------------------------------------------------
+  # Adminer: a web UI for browsing/querying Postgres directly, for local development
+  # only. Bound to 127.0.0.1 (same as the app) so it's reachable from this machine's
+  # browser but never the LAN or internet — not something to expose in production.
+  adminer:
+    <<: *security-common
+    image: adminer:4.8.1
+    ports:
+      - "127.0.0.1:8081:8080"
+    environment:
+      ADMINER_DEFAULT_SERVER: postgres
+    depends_on:
+      postgres:
+        condition: service_healthy
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /var/lib/php/sessions              # PHP's session save_path in this image (not /tmp) — without
+                                            # this, every session write fails under read_only and Adminer
+                                            # loops on "Session expired, please login again"
+    cap_drop:
+      - ALL
+    networks:
+      - frontend                            # needed for the 127.0.0.1 port publish to actually bind
+      - backend                             # so it can reach Postgres
+
+  # ---------------------------------------------------------------------------
+  # Redis Commander: a web UI for browsing Redis directly — same local-dev-only,
+  # loopback-bound posture as Adminer above.
+  redis-commander:
+    <<: *security-common
+    image: rediscommander/redis-commander:latest
+    ports:
+      - "127.0.0.1:8082:8081"
+    environment:
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+    depends_on:
+      redis:
+        condition: service_healthy
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    networks:
+      - frontend                            # needed for the 127.0.0.1 port publish to actually bind
+      - backend                             # so it can reach Redis
+
+networks:
+  frontend:
+    driver: bridge
+  backend:
+    driver: bridge
+    internal: true                     # no route to the outside world; DB/Redis stay isolated
+
+volumes:
+  pgdata:
+  redisdata:

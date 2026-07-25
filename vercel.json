@@ -1,0 +1,6 @@
+{
+  "buildCommand": "",
+  "outputDirectory": "src/main/resources/static",
+  "cleanUrls": false,
+  "trailingSlash": false
+}

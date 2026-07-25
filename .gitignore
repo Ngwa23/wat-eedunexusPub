@@ -1,0 +1,13 @@
+target/
+*.class
+.DS_Store
+*.log
+.idea/
+*.iml
+.vscode/
+
+# Docker Compose secrets — never commit real secrets
+.env
+
+# Automatic database backups (local dumps — never commit data)
+backups/
